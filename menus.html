@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>ScottySwipes — Campus Menus</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          "dietary-green": "#2D8A4E",
+          "on-primary": "#ffffff",
+          "primary": "#002975",
+          "outline-variant": "#E9E9E9",
+          "surface-container": "#EFEFEF",
+          "surface-container-low": "#F3F3F3",
+          "secondary-container": "#F1AB00",
+          "on-surface-variant": "#6B6B6B",
+          "primary-container": "#333333",
+          "surface": "#F6F6F6",
+          "outline": "#ABABAB",
+          "on-secondary-container": "#ffffff",
+          "secondary-fixed": "#FFF3CC",
+          "on-secondary-fixed": "#1A1A1A",
+          "white": "#FFFFFF",
+          "background": "#F6F6F6",
+          "surface-container-lowest": "#ffffff",
+          "ink": "#1A1A1A",
+          "surface-container-high": "#E9E9E9",
+          "error": "#ba1a1a"
+        },
+        borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+        spacing: {
+          "container-margin-mobile": "16px",
+          "gutter": "16px",
+          "container-margin-desktop": "48px",
+          "stack-md": "12px",
+          "base": "8px",
+          "stack-lg": "24px",
+          "stack-sm": "4px"
+        },
+        fontFamily: {
+          "body-md": ["Inter"],
+          "headline-lg": ["DM Sans"],
+          "label-sm": ["Inter"],
+          "headline-md": ["DM Sans"],
+          "body-lg": ["Inter"],
+          "label-bold": ["Inter"]
+        },
+        fontSize: {
+          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+          "label-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+          "label-bold": ["14px", { lineHeight: "20px", fontWeight: "600" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  /* ============================================================
+     UBear Eats · Menus
+     ============================================================ */
+
+  :root {
+    --ub-black: #002975;
+    --ub-green: #F1AB00;
+    --ub-green-soft: #FFF3CC;
+    --green: #2D8A4E;
+    --orange: #E35205;
+    --red: #ba1a1a;
+    --ink: #1A1A1A;
+    /* Secondary text: bumped from #6B6B6B (5.6:1 on white) to #595959 (7.0:1)
+       so 12-13px secondary text comfortably clears WCAG AA Large. */
+    --ink-soft: #595959;
+    --line: #E9E9E9;
+    --line-soft: #F0F0F0;
+    --surface: #F6F6F6;
+    --surface-2: #EFEFEF;
+    --card-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.06);
+    --card-shadow-hover: 0 4px 8px rgba(0,0,0,.08), 0 12px 28px rgba(0,0,0,.12);
+  }
+
+  body {
+    background: var(--surface);
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar { height: 5px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #d4d7e0; border-radius: 10px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #b4b9c8; }
+
+  /* ----- Filter pills ----- */
+  .filter-pill { transition: all .15s ease; }
+  .filter-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  .pill-active {
+    box-shadow: 0 0 0 2px var(--ub-black) inset, 0 2px 6px rgba(0,0,0,.15);
+    background: var(--ub-black) !important;
+    color: #fff !important;
+  }
+  .pill-active .material-symbols-outlined { color: #fff !important; }
+
+  /* ----- Day picker ----- */
+  .day-pill {
+    white-space: nowrap;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font: 600 13px/16px 'Inter', sans-serif;
+    background: #fff;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: all .18s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,.02);
+    min-width: 84px;
+    text-align: center;
+  }
+  .day-pill:hover {
+    border-color: var(--ub-black);
+    color: var(--ub-black);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.08);
+  }
+  .day-pill.active {
+    background: var(--ub-black);
+    color: #fff;
+    border-color: var(--ub-black);
+    box-shadow: 0 4px 14px rgba(0,0,0,.20);
+  }
+  .day-pill .label-day {
+    display: block; font-size: 10px; opacity: 0.7;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+  .day-pill .label-date { display: block; font-weight: 700; font-size: 14px; }
+
+  /* ----- Section headers ----- */
+  .section-header {
+    display: flex; align-items: center; gap: 8px;
+    font: 700 11px/16px 'Inter', sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: 6px 4px 2px;
+  }
+  .section-header .pulse {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: var(--ub-green);
+    box-shadow: 0 0 0 0 rgba(241,171,0,.4);
+    animation: pulse 2s infinite;
+  }
+  .section-header.closed .pulse { background: #b4b9c8; animation: none; }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0   rgba(241,171,0,.5); }
+    70%  { box-shadow: 0 0 0 8px rgba(241,171,0,0);  }
+    100% { box-shadow: 0 0 0 0   rgba(241,171,0,0);  }
+  }
+  .section-count {
+    margin-left: auto;
+    font-weight: 600; letter-spacing: 0;
+    color: var(--ink-soft);
+    font-size: 11px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* ----- Venue accordion card ----- */
+  details.location-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: box-shadow .25s ease, transform .25s ease, border-color .15s ease;
+    position: relative;
+  }
+  details.location-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--ub-green);
+  }
+  details.location-card[data-border="gold"]::before {
+    background: var(--ub-green);
+  }
+  details.location-card:hover { box-shadow: var(--card-shadow); border-color: #d6dae3; }
+  details.location-card[open] {
+    box-shadow: var(--card-shadow-hover);
+    border-color: rgba(241,171,0,.2);
+  }
+  details > summary { list-style: none; user-select: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary .chevron { transform: rotate(180deg); }
+  .chevron { transition: transform .25s ease; color: #9099a8; }
+  details > summary:hover .chevron { color: var(--ub-green); }
+
+  .venue-summary {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px 16px 22px;
+    cursor: pointer;
+  }
+  .venue-name {
+    font: 700 18px/22px 'DM Sans', sans-serif;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .venue-subtitle {
+    font: 400 13px/18px 'Inter', sans-serif;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ----- Status badge ----- */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font: 700 11px/14px 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .status-badge.green { background: rgba(241,171,0,.12); color: var(--ub-green); }
+  .status-badge.orange { background: rgba(227,82,5,.12); color: var(--orange); }
+  .status-badge.red { background: rgba(186,26,26,.08); color: var(--red); }
+  .status-badge.gray { background: var(--line-soft); color: var(--ink-soft); }
+  .status-badge .dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  .status-badge.green .dot { animation: pulse-green 2s infinite; }
+  @keyframes pulse-green {
+    0%   { box-shadow: 0 0 0 0   rgba(241,171,0,.6); }
+    70%  { box-shadow: 0 0 0 6px rgba(241,171,0,0);  }
+    100% { box-shadow: 0 0 0 0   rgba(241,171,0,0);  }
+  }
+
+  /* ----- Payment chips ----- */
+  .pay-chip {
+    display: inline-flex; align-items: center;
+    font: 700 10px/14px 'Inter', sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(241,171,0,.10);
+    color: var(--ub-green);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  /* ----- Sticky search ----- */
+  .sticky-search {
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    background: linear-gradient(to bottom,
+      rgba(246,246,246,.98) 0%,
+      rgba(246,246,246,.94) 85%,
+      rgba(246,246,246,0) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 8px 0 16px;
+    margin: 0 -8px;
+    padding-left: 8px; padding-right: 8px;
+  }
+
+  /* ----- Meal blocks ----- */
+  details.location-card:not(.show-all-meals) .meal-block:not(.is-current) { display: none; }
+  .meal-block + .meal-block { border-top: 1px solid var(--line-soft); }
+
+  .meal-divider {
+    display: flex; align-items: center; gap: 10px;
+    font: 700 11px/16px 'Inter', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ub-green);
+    padding: 14px 22px 6px;  /* aligns with the 12px card inset + extra breathing room */
+  }
+  .meal-divider .meal-count {
+    font-weight: 500;
+    color: #9099a8;
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .meal-divider .meal-bar {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--line) 0%, transparent 100%);
+  }
+
+  .station-label {
+    font: 600 11px/14px 'Inter', sans-serif;
+    color: #9099a8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 10px 22px 2px;
+  }
+
+  /* ----- Menu rows ----- */
+  /* ----- Menu rows (card style) ----- */
+  .menu-row {
+    margin: 6px 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    position: relative;
+  }
+  .menu-row:hover {
+    border-color: rgba(26,26,26,.18);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+  }
+  .menu-row:active { transform: translateY(0); }
+  .menu-row.logged {
+    background: linear-gradient(to right, rgba(45,138,78,.07) 0%, rgba(45,138,78,.02) 100%);
+    border-color: rgba(45,138,78,.32);
+  }
+  .menu-row.logged .log-add { color: #2D8A4E; opacity: 1; }
+  .menu-row .item-name {
+    font: 500 15px/20px 'Inter', sans-serif;
+    color: var(--ink);
+  }
+  .menu-row .log-add {
+    opacity: 0.45;
+    transition: opacity .15s ease, transform .15s ease, color .15s ease;
+    font-size: 28px;
+    color: #2D8A4E;
+  }
+  .menu-row:hover .log-add { opacity: 1; transform: scale(1.06); }
+
+  /* Card station icon (left of name) */
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background .15s, color .15s;
+  }
+  .card-icon .material-symbols-outlined { font-size: 22px !important; }
+  .card-icon .card-emoji {
+    font-size: 22px;
+    line-height: 1;
+    filter: saturate(1.05);
+  }
+  .card-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  /* When showing an image, drop the tinted background so it's a clean photo */
+  .menu-row .card-icon:has(img) { background: transparent; padding: 0; overflow: hidden; }
+  .menu-row:hover .card-icon { background: rgba(241,171,0,.18); color: #F1AB00; }
+  .menu-row:hover .card-icon:has(img) { background: transparent; }
+  .menu-row.logged .card-icon { background: rgba(45,138,78,.18); color: #2D8A4E; }
+  .menu-row.logged .card-icon:has(img) { background: transparent; }
+  /* Curated emoji cards get a soft gradient hint so they feel different from FoodPro */
+  .menu-item[data-curated="true"] .card-icon {
+    background: linear-gradient(135deg, #FFF3CC 0%, #FFE38A 100%);
+    color: #1A1A1A;
+  }
+  .menu-item[data-curated="true"] .menu-row:hover .card-icon {
+    background: linear-gradient(135deg, #FFE38A 0%, #F1AB00 100%);
+  }
+
+  /* "2× logged" indicator inline with the name */
+  .log-count-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #2D8A4E;
+    color: #fff;
+    font: 700 10px/14px 'Inter', sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    height: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(45,138,78,.30);
+  }
+  .log-count-badge .material-symbols-outlined {
+    font-size: 12px !important;
+    font-variation-settings: 'FILL' 1;
+  }
+  /* ----- Health score chip ----- */
+  .health-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    font: 800 11px/14px 'DM Sans', sans-serif;
+    padding: 3px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+  .health-chip::before {
+    content: ""; width: 5px; height: 5px; border-radius: 999px;
+    background: currentColor;
+  }
+  .health-chip.green  { background: rgba(45,138,78,.14);  color: #1E6B3A; }
+  .health-chip.yellow { background: rgba(241,171,0,.18);  color: #8B6500; }
+  .health-chip.orange { background: rgba(227,82,5,.14);   color: #B23F00; }
+  .health-chip.red    { background: rgba(186,26,26,.10);  color: #8B1414; }
+  .health-chip.gray   { background: #EEE;                 color: #6B6B6B; }
+
+  /* ----- Allergen / dietary-pref warning badge ----- */
+  .allergen-warn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(186,26,26,.10);
+    color: #8B1414;
+    border: 1px solid rgba(186,26,26,.25);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font: 700 10px/13px 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .menu-row.allergen-conflict {
+    background: linear-gradient(to right, rgba(186,26,26,.04) 0%, transparent 60%);
+    border-color: rgba(186,26,26,.20);
+  }
+
+  /* Hide by default; shown when row has data-log-count > 0 */
+  .menu-item[data-log-count="0"] .log-count-badge { display: none; }
+  /* When item is logged, swap log-add icon "add_circle" → smaller "add" so it
+     visually feels like "+1 more" rather than "log". */
+  .menu-row.logged .log-add { font-size: 22px; }
+
+  /* The +/log button — wraps the icon so it's keyboard/mouse focusable on its own */
+  .log-add-btn, .log-sub-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 999px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .15s, transform .12s;
+  }
+  .log-add-btn:hover { background: rgba(45,138,78,.12); transform: scale(1.06); }
+  .log-add-btn:active, .log-sub-btn:active { transform: scale(0.94); }
+  .menu-row.logged .log-add-btn { background: #2D8A4E; }
+  .menu-row.logged .log-add-btn .log-add { color: #fff; opacity: 1; }
+  .menu-row.logged .log-add-btn:hover { background: #267242; }
+  /* The "−" button is only relevant once an item is logged */
+  .log-sub-btn { color: #6B6B6B; }
+  .log-sub-btn:hover { background: rgba(186,26,26,.10); color: #ba1a1a; transform: scale(1.06); }
+  .menu-item[data-log-count="0"] .log-sub-btn { display: none; }
+
+  /* ----- Dietary dots ----- */
+  .diet-dot {
+    width: 7px; height: 7px;
+    border-radius: 999px;
+    display: inline-block;
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+  .diet-vegan       { background: #2D8A4E; }
+  .diet-vegetarian  { background: #7FBF8A; }
+  .diet-gluten_free { background: #F59E0B; }
+  .diet-halal       { background: #1A1A1A; }
+
+  /* ----- Calorie pill ----- */
+  .kcal-pill {
+    /* Bumped text from #6b7180 to #4a4f5c so 11px text clears WCAG AA 4.5:1
+       against the #F0F0F0 background. */
+    font: 600 11px/14px 'Inter', sans-serif;
+    color: #4a4f5c;
+    background: var(--line-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ----- Row action buttons ----- */
+  .row-action {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #9099a8;
+    opacity: 0;
+    transition: all .15s ease;
+    flex-shrink: 0;
+  }
+  @media (hover: none) { .row-action { opacity: 0.55; } }
+  .menu-row:hover .row-action { opacity: 1; }
+  .row-action:hover { background: var(--surface-2); color: var(--ub-green); transform: translateY(-1px); }
+  .row-action:active { transform: scale(0.92); }
+  .row-action.favorited {
+    color: #F59E0B;
+    opacity: 1;
+    background: rgba(245,158,11,.08);
+  }
+  .row-action.planned {
+    color: var(--ub-green);
+    opacity: 1;
+    background: rgba(241,171,0,.08);
+  }
+  /* ----- Mobile row tightening — give the item name room to breathe ----- */
+  @media (max-width: 640px) {
+    .menu-row { margin: 6px 8px; padding: 10px 10px; gap: 8px; }
+    .menu-row .item-name { font-size: 14px; line-height: 18px; }
+    /* Hide secondary actions on phones — primary actions stay (star + log) */
+    .menu-row .plan-btn,
+    .menu-row .log-sub-btn { display: none; }
+    /* Macros pill: keep the chevron, hide the "Macros" word */
+    .menu-row .macro-toggle span:not(.material-symbols-outlined) { display: none; }
+    .menu-row .macro-toggle { padding: 4px 6px; }
+    /* Tap targets stay >=32px but inner padding shrinks */
+    .row-action { width: 30px; height: 30px; }
+    .row-action .material-symbols-outlined { font-size: 18px; }
+  }
+
+  /* ----- Nutrition info dropdown ----- */
+  .info-btn .material-symbols-outlined { transition: transform .25s ease; }
+  .info-btn.open .material-symbols-outlined {
+    transform: rotate(180deg);
+    color: var(--ub-green);
+  }
+
+  /* Macros toggle — pill-shaped, lives next to the item name so it's discoverable */
+  .macro-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(26,26,26,.06);
+    color: var(--ink);
+    font: 700 10px/14px 'Inter', system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px 3px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(26,26,26,.08);
+    cursor: pointer;
+    transition: all .15s ease;
+    flex-shrink: 0;
+    height: 22px;
+    white-space: nowrap;
+  }
+  .macro-toggle .material-symbols-outlined {
+    font-size: 14px !important;
+    transition: transform .25s ease;
+    line-height: 1;
+  }
+  .macro-toggle:hover {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  .macro-toggle.open {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .macro-toggle.open .material-symbols-outlined { transform: rotate(180deg); }
+  /* Pulse hint on first-time hover so it reads as interactive */
+  @keyframes macro-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(26,26,26,0); }
+    50%      { box-shadow: 0 0 0 4px rgba(26,26,26,.08); }
+  }
+  .menu-row:hover .macro-toggle:not(.open) { animation: macro-pulse 1.4s ease-in-out 1; }
+  .menu-item.expanded { background: linear-gradient(to bottom, transparent 0%, transparent 40%, #fafbfc 40%); }
+
+  .nutrition-panel {
+    padding: 12px 18px 14px;
+    background: #fafbfc;
+    border-top: 1px dashed var(--line);
+    font: 400 12px/16px 'Inter', sans-serif;
+    color: var(--ink-soft);
+    animation: nutrition-in .2s ease-out;
+  }
+  @keyframes nutrition-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .nutrition-panel .serving-size {
+    font: 600 10px/14px 'Inter', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9099a8;
+    margin-bottom: 10px;
+  }
+
+  .macros-grid {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .cal-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--ub-black);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 64px;
+  }
+  .cal-box .cal-value { font: 800 20px/22px 'DM Sans', sans-serif; letter-spacing: -0.02em; }
+  .cal-box .cal-label {
+    font: 600 9px/12px 'Inter', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .macro {
+    display: flex; flex-direction: column; align-items: flex-start;
+    border-left: 2px solid var(--line);
+    padding-left: 12px;
+  }
+  .macro-value {
+    font: 700 16px/18px 'DM Sans', sans-serif;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .macro-label {
+    font: 600 10px/14px 'Inter', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9099a8;
+    margin-top: 1px;
+  }
+  .macro.protein .macro-value { color: var(--ub-green); }
+  .macro.carbs   .macro-value { color: #F59E0B; }
+  .macro.fat     .macro-value { color: var(--orange); }
+
+  .micros {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+    display: flex; flex-wrap: wrap; gap: 14px;
+    font-size: 11px;
+    color: #6b7180;
+  }
+  .micros span b { color: var(--ink); font-weight: 700; }
+  .micros .empty-micros { opacity: 0.6; font-style: italic; }
+
+  .nutrition-panel .empty {
+    font-style: italic;
+    color: #9099a8;
+    padding: 8px 0;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .macros-grid { grid-template-columns: auto 1fr 1fr; row-gap: 10px; }
+    .macros-grid .macro.fat { grid-column: 2 / span 2; }
+  }
+
+  /* ----- Bad data warning ----- */
+  .bad-data-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font: 700 10px/12px 'Inter', sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--red);
+    background: rgba(186,26,26,.08);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(186,26,26,.15);
+  }
+  .menu-row.has-bad-data:hover { background: rgba(186,26,26,.03); }
+
+  /* ----- Compare mode toggle ----- */
+  .compare-mode-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font: 700 12px/14px 'Inter', sans-serif;
+    color: #6B6B6B;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .compare-mode-btn:hover { color: #1A1A1A; }
+  .compare-mode-btn.active {
+    background: #fff;
+    color: #1A1A1A;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  /* Side-by-side menu columns (Glasgow / Lothian browsing) */
+  .sxs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .sxs-grid { grid-template-columns: 1fr; } }
+  .sxs-col {
+    background: #F8F8F8;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    min-width: 0;
+    max-height: 70vh;
+  }
+  .sxs-head {
+    background: #fff;
+    padding: 10px 14px;
+    border-bottom: 1px solid #E9E9E9;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .sxs-head .name { font: 700 15px/18px 'DM Sans',sans-serif; color:#1A1A1A; }
+  .sxs-head .totals { font: 500 11px/14px 'Inter',sans-serif; color:#6B6B6B; margin-top:2px; }
+  .sxs-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 0 8px;
+  }
+  .sxs-meal {
+    font: 700 10px/12px 'Inter',sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #002975;
+    padding: 10px 14px 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sxs-meal .count { color:#9099a8; font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 10px; }
+  .sxs-station {
+    font: 600 10px/12px 'Inter',sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9099a8;
+    padding: 6px 14px 2px;
+  }
+  .sxs-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    border-top: 1px solid rgba(0,0,0,.02);
+    transition: background .12s;
+  }
+  .sxs-item:hover { background: #fff; cursor: default; }
+  .sxs-item .nm   { font: 500 13px/16px 'Inter',sans-serif; color:#1A1A1A; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sxs-item .kc   { font: 700 11px/14px 'Inter',sans-serif; color:#6B6B6B; flex-shrink: 0; }
+  .sxs-item .dots-mini { display: inline-flex; gap: 3px; flex-shrink: 0; }
+  .sxs-item .dots-mini .diet-dot { width: 6px; height: 6px; }
+  .sxs-item.has-bad-data { opacity: 0.6; }
+  .sxs-item.allergen-conflict { background: rgba(186,26,26,.04); }
+  .sxs-item.allergen-conflict .nm { color: #8B1414; }
+  .sxs-empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: #ABABAB;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* Item compare side cards */
+  .item-pick-card {
+    background: #fff;
+    border: 2px solid #E9E9E9;
+    border-radius: 16px;
+    padding: 14px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .item-pick-card:hover { border-color: #ABABAB; }
+  .item-pick-card select {
+    appearance: none;
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    border: 1.5px solid #E9E9E9;
+    border-radius: 12px;
+    font: 600 13px/16px 'Inter',sans-serif;
+    color: #1A1A1A;
+    background: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ABABAB' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
+  .item-pick-card .item-detail-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 0;
+    border-top: 1px solid #F0F0F0;
+    font-size: 13px;
+  }
+  .item-pick-card .item-detail-row:first-of-type { border-top: none; }
+  .item-pick-card .label { color: #6B6B6B; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .item-pick-card .val { font-weight: 700; color: #1A1A1A; }
+  .item-pick-card .val.better { color: #2D8A4E; }
+  .item-pick-card .val.worse  { color: #ba1a1a; }
+
+  /* ----- Favorites banner ----- */
+  .favs-banner {
+    background: linear-gradient(135deg, var(--ub-green-soft) 0%, #FFE082 60%, #F9C840 100%);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(241,171,0,.15);
+    border: 1px solid rgba(241,171,0,.25);
+  }
+  .favs-banner .fav-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px;
+    background: rgba(255,255,255,.85);
+    border-radius: 999px;
+    font: 600 12px/16px 'Inter', sans-serif;
+    color: var(--ub-black);
+    cursor: pointer;
+    transition: all .15s ease;
+    border: 1px solid rgba(241,171,0,.15);
+  }
+  .favs-banner .fav-chip:hover {
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(241,171,0,.18);
+  }
+
+  /* ----- Toggle button (Show all meals) ----- */
+  .toggle-all-meals {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-top: 1px solid var(--line-soft);
+    color: var(--ub-green);
+    font: 600 12px/16px 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+    background: transparent;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .toggle-all-meals:hover { background: var(--surface-2); }
+  .toggle-all-meals .arrow {
+    transition: transform .2s;
+    font-size: 18px;
+  }
+  details.show-all-meals .toggle-all-meals .arrow { transform: rotate(180deg); }
+  .toggle-all-meals .hide-text { display: none; }
+  details.show-all-meals .toggle-all-meals .show-text { display: none; }
+  details.show-all-meals .toggle-all-meals .hide-text { display: inline; }
+
+  /* ----- Page hero ----- */
+  .page-hero h1 {
+    font: 800 32px/36px 'DM Sans', sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .page-hero .subtitle {
+    font: 400 14px/20px 'Inter', sans-serif;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* ----- External / closed venue body ----- */
+  details.location-card .external-cta {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface-2);
+    color: var(--ub-green);
+    font: 600 13px/16px 'Inter', sans-serif;
+    padding: 12px;
+    transition: background .15s ease;
+    border-top: 1px solid var(--line-soft);
+  }
+  details.location-card .external-cta:hover { background: #e0e0e0; }
+
+  /* ----- Responsive ----- */
+  @media (max-width: 640px) {
+    .venue-name { font-size: 17px; }
+    .menu-row { padding: 11px 14px; }
+    .menu-row .item-name { font-size: 14.5px; }
+    .meal-divider, .station-label { padding-left: 14px; padding-right: 14px; }
+    .row-action { opacity: 0.55; }
+  }
+
+  /* ----- Loading skeleton (replaced by the first render) ----- */
+  .sk {
+    border-radius: 14px;
+    background: linear-gradient(90deg, #ECECEC 25%, #F7F7F7 45%, #ECECEC 65%);
+    background-size: 200% 100%;
+    animation: sk-shimmer 1.3s linear infinite;
+  }
+  .sk-title { height: 20px; width: 30%; }
+  .sk-card  { height: 96px; }
+  @keyframes sk-shimmer { to { background-position: -200% 0; } }
+
+  /* ----- Reduced motion ----- */
+  @media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="bg-background text-ink font-body-md min-h-screen pb-24">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-[#002975] text-white shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+  <div class="flex items-center gap-2.5">
+    <svg viewBox="0 0 28 34" width="26" height="32" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="font-bold text-xl tracking-tight" style="font-family:DM Sans, system-ui, sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+  </div>
+  <div class="flex items-center gap-1">
+    <a href="profile.html" aria-label="Profile" class="p-2 rounded-full hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/60 transition-colors active:scale-95"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span></a>
+  </div>
+</header>
+
+<main class="mt-16 px-container-margin-mobile md:px-container-margin-desktop pb-stack-lg max-w-[920px] mx-auto">
+  <div class="page-hero pt-stack-lg pb-3">
+    <h1>Campus Menus</h1>
+    <p class="subtitle" id="data-meta">Loading menus...</p>
+  </div>
+
+  <div id="favs-banner" class="favs-banner hidden flex-col gap-2 mb-3"></div>
+  <div id="day-picker" class="hidden flex gap-1.5 overflow-x-auto pb-2 mb-1 custom-scrollbar"></div>
+
+  <!-- Quick action row -->
+  <div class="flex gap-2 mb-3">
+    <button id="open-compare-btn" type="button"
+            class="flex-1 inline-flex items-center justify-center gap-2 bg-white border border-[#E9E9E9] hover:border-[#002975] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] text-[#1A1A1A] font-bold text-sm px-3 py-2.5 rounded-xl transition-colors shadow-sm">
+      <span class="material-symbols-outlined text-[18px] text-[#F1AB00]" aria-hidden="true">compare_arrows</span>
+      Compare two halls
+    </button>
+    <button id="open-legend-btn" type="button" aria-label="What do the badges mean?"
+            class="inline-flex items-center justify-center gap-1.5 bg-white border border-[#E9E9E9] hover:border-[#002975] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] text-[#6B6B6B] font-bold text-sm px-3 py-2.5 rounded-xl transition-colors shadow-sm">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+      Legend
+    </button>
+  </div>
+
+  <!-- Legend popover — explains the colored dots + the score chip -->
+  <div id="legend-modal" class="fixed inset-0 z-[110] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm" role="dialog" aria-labelledby="legend-title" aria-modal="true">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-[480px] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 p-5 border-b border-[#E9E9E9]">
+        <div>
+          <h2 id="legend-title" class="font-bold text-lg text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">What the badges mean</h2>
+          <p class="text-xs text-[#6B6B6B] mt-0.5">Quick reference for the icons next to each item.</p>
+        </div>
+        <button id="close-legend-btn" aria-label="Close legend" class="w-9 h-9 rounded-full bg-[#F6F6F6] hover:bg-[#E9E9E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] flex items-center justify-center text-[#6B6B6B] flex-shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 text-sm text-[#1A1A1A]">
+        <section>
+          <h3 class="font-bold mb-2">Health score</h3>
+          <p class="text-[#6B6B6B] mb-3">A 0–99 fit-for-your-goal score. We mix calories vs. your goal, protein density, sodium, and whether it matches your body goal (cut / maintain / bulk).</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="health-chip green">85 Great</span>
+            <span class="health-chip yellow">62 OK</span>
+            <span class="health-chip orange">42 Heavy</span>
+            <span class="health-chip red">22 Skip</span>
+          </div>
+        </section>
+        <section>
+          <h3 class="font-bold mb-2">Dietary dots</h3>
+          <p class="text-[#6B6B6B] mb-3">Dietary flags pulled straight from the FoodPro label.</p>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-3"><span class="diet-dot diet-vegan"></span><span><b>Vegan</b> — no animal products</span></li>
+            <li class="flex items-center gap-3"><span class="diet-dot diet-vegetarian"></span><span><b>Vegetarian</b> — no meat</span></li>
+            <li class="flex items-center gap-3"><span class="diet-dot diet-gluten-free"></span><span><b>Gluten free</b></span></li>
+            <li class="flex items-center gap-3"><span class="diet-dot diet-halal"></span><span><b>Halal</b></span></li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="font-bold mb-2">Allergen warning</h3>
+          <p class="text-[#6B6B6B] mb-2">Yellow warning chip means the item conflicts with an allergen or diet preference you set in <a class="text-[#002975] underline" href="tracker.html">Tracker → Goals</a>.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare modal -->
+  <div id="compare-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[1100px] max-h-[95vh] sm:max-h-[90vh] flex flex-col">
+      <div class="bg-white px-5 py-4 border-b border-[#E9E9E9] flex items-start justify-between gap-3 rounded-t-2xl flex-shrink-0">
+        <div class="flex-1 min-w-0">
+          <h2 class="font-bold text-lg text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">Glasgow + Lothian</h2>
+          <p id="compare-meta" class="text-xs text-[#6B6B6B]">Both halls' menus side-by-side.</p>
+          <!-- Mode toggle -->
+          <div class="mt-3 inline-flex gap-1 p-1 bg-[#F6F6F6] rounded-xl">
+            <button class="compare-mode-btn active" data-mode="sidebyside" type="button">
+              <span class="material-symbols-outlined text-[14px]">view_column</span> Side by side
+            </button>
+            <button class="compare-mode-btn" data-mode="item" type="button">
+              <span class="material-symbols-outlined text-[14px]">compare_arrows</span> Item vs item
+            </button>
+          </div>
+        </div>
+        <button id="close-compare-btn" aria-label="Close compare" class="w-9 h-9 rounded-full bg-[#F6F6F6] hover:bg-[#E9E9E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] focus-visible:outline-offset-2 flex items-center justify-center text-[#6B6B6B] flex-shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="compare-content" class="flex-1 overflow-y-auto p-3 sm:p-5"></div>
+    </div>
+  </div>
+
+  <section class="sticky-search">
+    <div class="relative w-full">
+      <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B]">search</span>
+      <input class="w-full pl-12 pr-4 py-3 rounded-xl border-none ring-1 ring-[#E9E9E9] focus:ring-2 focus:ring-[#F1AB00] bg-white shadow-sm font-body-md outline-none transition-all" placeholder="Search all halls and stations…" type="text" id="menu-search" aria-label="Search menu items"/>
+    </div>
+    <!-- Filter pills: all start in the same neutral "off" state so the
+         pill-active treatment (solid black) is the unambiguous selected
+         signal. Icon color is the only brand cue carried into the resting
+         state — never the pill background. -->
+    <div class="flex gap-2 overflow-x-auto pt-2 pb-1 custom-scrollbar" id="filter-pills">
+      <button class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-white text-[#6B6B6B] border border-[#E9E9E9] font-label-bold text-label-sm flex items-center gap-1.5" data-filter="favorites" aria-pressed="false">
+        <span class="material-symbols-outlined text-[16px] text-[#F1AB00]">star</span> Favorites
+      </button>
+      <button class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-white text-[#6B6B6B] border border-[#E9E9E9] font-label-bold text-label-sm flex items-center gap-1.5" data-filter="vegan" aria-pressed="false">
+        <span class="material-symbols-outlined text-[16px] text-dietary-green">energy_savings_leaf</span> Vegan
+      </button>
+      <button class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-white text-[#6B6B6B] border border-[#E9E9E9] font-label-bold text-label-sm" data-filter="vegetarian" aria-pressed="false">Vegetarian</button>
+      <button class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-white text-[#6B6B6B] border border-[#E9E9E9] font-label-bold text-label-sm" data-filter="gluten_free" aria-pressed="false">Gluten-Free</button>
+      <button class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-white text-[#6B6B6B] border border-[#E9E9E9] font-label-bold text-label-sm" data-filter="halal" aria-pressed="false">Halal</button>
+    </div>
+  </section>
+
+  <div id="menu-root" class="space-y-stack-lg pt-2">
+    <!-- Skeleton shown until the first real render replaces this innerHTML -->
+    <div class="menu-skeleton space-y-3" aria-hidden="true">
+      <div class="sk sk-title"></div>
+      <div class="sk sk-card"></div>
+      <div class="sk sk-card"></div>
+      <div class="sk sk-title" style="width:40%"></div>
+      <div class="sk sk-card"></div>
+    </div>
+  </div>
+  <div id="menu-error" class="hidden bg-error/10 border border-error/30 text-error rounded-xl p-stack-lg mt-4 whitespace-pre-line"></div>
+</main>
+
+<!-- Toast -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#002975] text-white px-6 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-[100] flex items-center gap-2" id="toast">
+  <span class="material-symbols-outlined text-[#F1AB00]" style="font-variation-settings:'FILL' 1">check_circle</span>
+  <span class="font-semibold text-sm" id="toast-text">Calories logged to Tracker!</span>
+</div>
+
+<!-- Bottom Nav (canonical) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-[#E9E9E9] h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')   ? 'menus'
+              : path.includes('tracker.html')  ? 'tracker'
+              : path.includes('profile.html')  ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-[#6B6B6B]', 'hover:text-[#1A1A1A]');
+    link.classList.add('text-[#F1AB00]');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<script src="data/menus-data.js" onerror="window.__MENU_LOAD_ERROR='menus-data.js not found — run python scraper/scrape.py first.'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+(async function() {
+  const { Hours, MealLog, MealPlan, Favorites, HealthScore, Allergens, Goals, Menus, Session } = window.ScottySwipes;
+  if (!(await Session.requireOrRedirect())) return;
+
+  // Per-user state cached for synchronous reads inside the render loop.
+  // favSet = favorite ids; logCountMap = today's log counts — keyed the same way
+  // app.supabase.js does (favoriteId / mealKey both use location_id::name).
+  const keyOf = (location_id, name) =>
+    `${(location_id || '').toLowerCase()}::${(name || '').toLowerCase().trim()}`;
+  let favSet = new Set();
+  let logCountMap = new Map();
+  async function loadUserState() {
+    favSet = new Set(await Favorites.list());
+    logCountMap = new Map();
+    const totals = await MealLog.todayTotals();
+    for (const it of totals.items || []) {
+      const k = keyOf(it.location_id, it.name);
+      logCountMap.set(k, (logCountMap.get(k) || 0) + 1);
+    }
+  }
+  const STATION_ICON = {
+    'Wok Kitchen': 'ramen_dining',
+    'Hot Plate': 'lunch_dining',
+    'Three-Sixty Grill': 'outdoor_grill',
+    'The Carvery': 'kebab_dining',
+    'Salad, Deli and More': 'restaurant',
+    'Specialty Soups': 'soup_kitchen',
+    'Sweets & Treats': 'icecream',
+    'Build Your Own Vegan Bowl': 'rice_bowl',
+    'Proteins': 'set_meal',
+    'Sauces': 'water_drop',
+    'Sides': 'tapas',
+    'Toppings': 'salad'
+  };
+  const DIETARY_LABEL = {
+    vegan: 'Vegan', vegetarian: 'Vegetarian',
+    gluten_free: 'Gluten-Free', halal: 'Halal'
+  };
+  const PAYMENT_LABEL = {
+    meal_swipe: 'Meal Swipe', guest_swipe: 'Guest Swipe', dining_dollars: 'Dining $'
+  };
+
+  const root = document.getElementById('menu-root');
+  const errBox = document.getElementById('menu-error');
+  const meta = document.getElementById('data-meta');
+  const searchInput = document.getElementById('menu-search');
+
+  const activeFilters = new Set();
+  let selectedDate = null;  // YYYY-MM-DD, set from data on load
+  let lastData = null;      // cached for re-render on day change
+
+  // Returns the location with `items` swapped to whatever date is selected.
+  function locForSelectedDate(loc) {
+    if (!selectedDate || !loc.menus_by_date || !loc.menus_by_date[selectedDate]) {
+      return loc;
+    }
+    const day = loc.menus_by_date[selectedDate];
+    return { ...loc, items: day.items, error: day.error };
+  }
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.classList.remove('hidden');
+    meta.textContent = '';
+    root.innerHTML = '';  // clear the loading skeleton so it doesn't shimmer behind the error
+  }
+
+  function stationIcon(name) {
+    return STATION_ICON[name] || 'restaurant_menu';
+  }
+
+  function escapeHtml(s) {
+    return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function itemMatchesFilters(item) {
+    if (activeFilters.size === 0) return true;
+    return [...activeFilters].every(f => (item.dietary || []).includes(f));
+  }
+
+  function itemMatchesSearch(item, q) {
+    if (!q) return true;
+    return item.name.toLowerCase().includes(q) ||
+           (item.station || '').toLowerCase().includes(q) ||
+           (item.meal || '').toLowerCase().includes(q);
+  }
+
+  // FoodPro occasionally mis-keys "whole tray" calories under a "1 piece"
+  // serving. Flag those so we don't show absurd values or log them to tracker.
+  // Whole-unit servings (1 pizza, 1 cake, 1 board) legitimately exceed 1500 kcal.
+  // Uses \b word boundaries so "1 piece" doesn't match "pie".
+  function isImplausibleKcal(item) {
+    if (item.kcal == null || item.kcal <= 1500) return false;
+    const serving = (item.serving || '').toLowerCase();
+    if (/\b(pizza|cake|pies?|tray|loaf|whole|container|package|family|catering|board|platter|sub|quesadilla|burrito)\b/.test(serving)) {
+      // Even shared items shouldn't exceed ~3500 kcal — beyond that it's still a data error.
+      return item.kcal > 3500;
+    }
+    return true;
+  }
+
+  // Build the inline nutrition panel that drops down under a row when the
+  // chevron is clicked. Pulls every macro/micro field the scraper provides.
+  function renderNutritionPanel(item) {
+    if (item.kcal == null) {
+      return `<div class="nutrition-panel"><p class="empty">No nutrition data for this item.</p></div>`;
+    }
+    const fmt = (v, unit) => (v == null) ? '—' : `${Math.round(v * 10) / 10}${unit}`;
+    const macro = (cls, label, val, unit) => `
+      <div class="macro ${cls}">
+        <div class="macro-value">${fmt(val, unit)}</div>
+        <div class="macro-label">${label}</div>
+      </div>`;
+    const micro = (label, val, unit) => val == null ? '' :
+      `<span><b>${fmt(val, unit)}</b> ${label}</span>`;
+    const micros = [
+      micro('fiber',       item.fiber_g,         'g'),
+      micro('sugars',      item.sugars_g,        'g'),
+      micro('sodium',      item.sodium_mg,       'mg'),
+      micro('sat. fat',    item.saturated_fat_g, 'g'),
+      micro('cholesterol', item.cholesterol_mg,  'mg'),
+    ].filter(Boolean).join('');
+    return `
+      <div class="nutrition-panel">
+        <div class="serving-size">Per ${escapeHtml(item.serving || 'serving')}</div>
+        <div class="macros-grid">
+          <div class="cal-box">
+            <div class="cal-value">${item.kcal}</div>
+            <div class="cal-label">kcal</div>
+          </div>
+          ${macro('protein', 'Protein', item.protein_g, 'g')}
+          ${macro('carbs',   'Carbs',   item.carbs_g,   'g')}
+          ${macro('fat',     'Fat',     item.fat_g,     'g')}
+        </div>
+        ${micros ? `<div class="micros">${micros}</div>` : ''}
+      </div>`;
+  }
+
+  function renderItem(item, location) {
+    const dots = (item.dietary || []).map(d =>
+      `<span class="diet-dot diet-${d}" title="${escapeHtml(DIETARY_LABEL[d] || d)}"></span>`
+    ).join('');
+    const badData = isImplausibleKcal(item);
+    const isFav = favSet.has(keyOf(location.id, item.name));
+    const payload = encodeURIComponent(JSON.stringify({
+      name: item.name,
+      meal: item.meal,
+      station: item.station,
+      dietary: item.dietary || [],
+      location_id: location.id,
+      location_name: location.name,
+      kcal:      badData ? null : item.kcal,
+      protein_g: badData ? null : item.protein_g,
+      carbs_g:   badData ? null : item.carbs_g,
+      fat_g:     badData ? null : item.fat_g,
+      bad_data:  badData || undefined,
+    }));
+    const kcalText = item.kcal == null ? '' : badData
+      ? `<span class="bad-data-badge"
+              title="FoodPro lists ${item.kcal} kcal per ${escapeHtml(item.serving || 'serving')} — looks like a whole-tray value entered as a single piece. Will log with an estimate instead.">
+          <span class="material-symbols-outlined text-[12px]">error</span> Bad data
+        </span>`
+      : `<span class="kcal-pill">${item.kcal} kcal</span>`;
+    // "Macros" pill — lives next to the item name so it reads as a real action.
+    const macrosPill = item.kcal == null ? '' : `
+      <button type="button" class="info-btn macro-toggle" aria-label="Show macros" title="Show nutrition facts">
+        <span class="material-symbols-outlined">expand_more</span>
+        <span>Macros</span>
+      </button>`;
+    // How many times has this been logged today already? Drives the toggle UI.
+    const logCount = logCountMap.get(keyOf(location.id, item.name)) || 0;
+    const stationIconName = (typeof stationIcon === 'function' ? stationIcon(item.station) : 'restaurant');
+
+    // Health score chip — null if no kcal data or if the data is flagged as bad
+    const goals = Goals.get();
+    const score = (item.kcal != null && !badData) ? HealthScore.compute(item, goals) : null;
+    const scoreBadge = score == null ? '' : (() => {
+      const b = HealthScore.badgeFor(score);
+      return `<span class="health-chip ${b.tone}" title="Health score ${score}/99 · ${b.text} for ${goals.body_goal}">${b.label}</span>`;
+    })();
+
+    // Allergen + dietary preference warning (one badge for both)
+    const conflicts = Allergens.conflicts(item, goals);
+    const violatesPref = Allergens.violatesPref(item, goals);
+    const warnLabel = conflicts.length
+      ? `Avoid: ${conflicts.map(c => Allergens.LABELS[c] || c).join(', ')}`
+      : violatesPref ? `Not ${goals.dietary_pref}` : '';
+    const allergenBadge = warnLabel ? `<span class="allergen-warn" title="${escapeHtml(warnLabel)}">
+      <span class="material-symbols-outlined text-[12px]">warning</span> ${escapeHtml(warnLabel.length > 22 ? warnLabel.slice(0,22) + '…' : warnLabel)}
+    </span>` : '';
+    const hasConflict = conflicts.length > 0 || violatesPref;
+    // Cover image: real image > emoji > material icon. Curated HUB/Barn items
+    // ship with an `emoji`; future items could ship an `image` URL.
+    const cardCover = item.image
+      ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'card-emoji',textContent:'${escapeHtml(item.emoji || '🍽️')}'}))"/>`
+      : item.emoji
+        ? `<span class="card-emoji">${escapeHtml(item.emoji)}</span>`
+        : `<span class="material-symbols-outlined">${stationIconName}</span>`;
+    return `
+      <div class="menu-item ${badData ? 'has-bad-data' : ''}"
+           data-name="${escapeHtml(item.name.toLowerCase())}"
+           data-dietary="${(item.dietary||[]).join(',')}"
+           data-favorited="${isFav}"
+           data-log-count="${logCount}"
+           data-curated="${item.source === 'curated'}"
+           data-health="${score == null ? '' : score}"
+           data-allergen-conflict="${hasConflict}">
+        <div class="menu-row ${logCount > 0 ? 'logged' : ''} ${hasConflict ? 'allergen-conflict' : ''}"
+             role="button" tabindex="0"
+             data-item="${payload}"
+             title="${badData ? 'Click to log (uses estimate)' : (logCount > 0 ? 'Click to remove all logs — or tap + to add another' : 'Click to log to tracker')}">
+          <div class="card-icon">${cardCover}</div>
+          <span class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+            <span class="item-name truncate">${escapeHtml(item.name)}</span>
+            <span class="flex items-center gap-1 flex-shrink-0">${dots}</span>
+            ${scoreBadge}
+            ${allergenBadge}
+            <span class="log-count-badge" aria-label="logged count">
+              <span class="material-symbols-outlined">check_circle</span>
+              <span class="count-num">${logCount}</span>×
+            </span>
+            ${macrosPill}
+          </span>
+          <span class="flex-shrink-0 hidden sm:inline">${kcalText}</span>
+          <button type="button" class="row-action star-btn ${isFav ? 'favorited' : ''}" aria-label="${isFav ? 'Unfavorite' : 'Favorite'}" title="${isFav ? 'Remove from favorites' : 'Save to favorites'}">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' ${isFav ? 1 : 0};">${isFav ? 'star' : 'star_outline'}</span>
+          </button>
+          <button type="button" class="row-action plan-btn" aria-label="Plan for later" title="Plan for later">
+            <span class="material-symbols-outlined text-[20px]">event_available</span>
+          </button>
+          <button type="button" class="log-sub-btn" aria-label="Remove one" title="Remove one (-1)">
+            <span class="material-symbols-outlined text-[20px]">remove</span>
+          </button>
+          <button type="button" class="log-add-btn" aria-label="${logCount > 0 ? 'Add another' : 'Log to tracker'}" title="${logCount > 0 ? 'Add another (+1)' : 'Log to tracker'}">
+            <span class="log-add material-symbols-outlined">${logCount > 0 ? 'add' : 'add_circle'}</span>
+          </button>
+        </div>
+        ${item.kcal != null ? `<div class="nutrition-panel-wrap" hidden>${renderNutritionPanel(item)}</div>` : ''}
+      </div>`;
+  }
+
+  function statusBadge(loc) {
+    const s = Hours.status(loc.hours);
+    return `<span class="status-badge ${s.tone}"><span class="dot"></span>${escapeHtml(s.label)}</span>`;
+  }
+
+  // Find which labeled meal window is happening now for a given location, e.g.
+  //   "Breakfast 7:30am–10:30am · Lunch 10:30am–2:30pm · Dinner 5:00pm–9:00pm"
+  // -> at 1pm returns "Lunch", at 3pm returns "Dinner" (next upcoming),
+  //    at 11pm returns "Dinner" (last of day), at 6am returns "Breakfast".
+  function currentMealFor(loc) {
+    if (!loc.hours) return null;
+    const WEEKDAY = ['sun','mon','tue','wed','thu','fri','sat'];
+    const hoursStr = Hours._pickKey(loc.hours, WEEKDAY[new Date().getDay()]);
+    if (!hoursStr) return null;
+
+    const re = /([A-Z][a-zA-Z]+)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*[–\-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/g;
+    const meals = [];
+    let m;
+    while ((m = re.exec(hoursStr)) !== null) {
+      meals.push({
+        name: m[1],
+        start: Hours._to24(+m[2], +(m[3]||0), m[4]),
+        end:   Hours._to24(+m[5], +(m[6]||0), m[7]),
+      });
+    }
+    if (!meals.length) return null;
+
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    // Active meal window?
+    for (const meal of meals) {
+      if (Hours._inRange(nowMin, meal.start, meal.end)) return meal.name;
+    }
+    // Next upcoming meal today?
+    const upcoming = meals.filter(x => x.start > nowMin).sort((a,b) => a.start - b.start)[0];
+    if (upcoming) return upcoming.name;
+    // After the last meal of the day — show that one.
+    return meals[meals.length - 1].name;
+  }
+
+  // Group items by meal period, then by station, preserving original order.
+  function groupItems(items) {
+    const groups = new Map(); // meal -> Map(station -> items[])
+    for (const it of items || []) {
+      const meal = it.meal || 'Menu';
+      const station = it.station || '';
+      if (!groups.has(meal)) groups.set(meal, new Map());
+      const stationsMap = groups.get(meal);
+      if (!stationsMap.has(station)) stationsMap.set(station, []);
+      stationsMap.get(station).push(it);
+    }
+    return groups;
+  }
+
+  function renderFoodProBody(loc) {
+    if (loc.error) {
+      return `<p class="px-4 py-6 text-center text-on-surface-variant text-label-sm italic">${escapeHtml(loc.error)}</p>`;
+    }
+    const groups = groupItems(loc.items);
+    if (groups.size === 0) {
+      return `<p class="px-4 py-6 text-center text-on-surface-variant text-label-sm italic">No items today.</p>`;
+    }
+    const mealOrder = ['Breakfast','Brunch','Lunch','Dinner','All Day','Menu'];
+    const sortedMeals = [...groups.keys()].sort((a,b) => {
+      const ai = mealOrder.indexOf(a), bi = mealOrder.indexOf(b);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+
+    // Figure out which single meal to show by default.
+    // If multiple meals exist, pick the current/upcoming one based on hours.
+    // Single-meal locations always show their one block (no toggle needed).
+    const currentMeal = sortedMeals.length > 1 ? (currentMealFor(loc) || sortedMeals[0]) : sortedMeals[0];
+    const hasMultipleMeals = sortedMeals.length > 1;
+
+    const blocks = sortedMeals.map(meal => {
+      const isCurrent = meal === currentMeal;
+      const stations = groups.get(meal);
+      const itemCount = [...stations.values()].reduce((n, arr) => n + arr.length, 0);
+      const stationBlocks = [...stations.entries()].map(([station, items]) => `
+        <div class="pt-1.5">
+          ${station ? `<div class="station-label px-4 py-1">${escapeHtml(station)}</div>` : ''}
+          <div>${items.map(i => renderItem(i, loc)).join('')}</div>
+        </div>
+      `).join('');
+      return `
+        <div class="meal-block ${isCurrent ? 'is-current' : ''}" data-meal="${escapeHtml(meal)}">
+          <div class="meal-divider">
+            <span>${escapeHtml(meal)}</span>
+            <span class="meal-count">${itemCount} items</span>
+            <span class="meal-bar"></span>
+          </div>
+          ${stationBlocks}
+        </div>`;
+    }).join('');
+
+    const toggle = hasMultipleMeals ? `
+      <button class="toggle-all-meals" type="button">
+        <span class="show-text">Show full day · ${sortedMeals.length} meal periods</span>
+        <span class="hide-text">Show only what's serving now</span>
+        <span class="arrow material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </button>` : '';
+
+    return blocks + toggle;
+  }
+
+  function renderExternalBody(loc) {
+    const vendors = loc.vendors ? `
+      <ul class="divide-y divide-[var(--line-soft)]">
+        ${loc.vendors.map(v => `
+          <li class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-2)] transition-colors">
+            <div class="min-w-0">
+              <div class="font-label-bold text-ink truncate" style="font-size:14px">${escapeHtml(v.name)}</div>
+              ${v.hours ? `<div class="text-[11px] text-[#9099a8] truncate mt-0.5">${escapeHtml(v.hours)}</div>` : ''}
+            </div>
+            <a href="${escapeHtml(v.menu)}" target="_blank" rel="noopener" class="text-[var(--ub-green)] font-label-bold text-label-sm flex items-center gap-1 flex-shrink-0 hover:underline">
+              Menu <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            </a>
+          </li>`).join('')}
+      </ul>` : `<p class="px-5 py-4 text-[var(--ink-soft)] text-label-sm">Menu published off-site.</p>`;
+    const cta = loc.menu_url ? `
+      <a href="${escapeHtml(loc.menu_url)}" target="_blank" rel="noopener" class="external-cta">
+        ${loc.source === 'pdf' ? 'Open PDF menu' : 'Open on dining.ucr.edu'}
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+      </a>` : '';
+    return vendors + cta;
+  }
+
+  function renderLocation(loc, opts = {}) {
+    const status = Hours.status(loc.hours);
+    const isOpen = status.open === true;
+    const liveItemCount = (loc.items || []).length;
+    const countText = loc.source === 'foodpro'
+      ? (liveItemCount ? `${liveItemCount} items today` : 'closed today')
+      : (loc.vendors ? `${loc.vendors.length} vendors` : 'external menu');
+    const paymentChips = (loc.payment || []).slice(0,2).map(p =>
+      `<span class="pay-chip">${escapeHtml(PAYMENT_LABEL[p] || p)}</span>`
+    ).join(' ');
+    const body = (loc.source === 'external' || loc.source === 'pdf') ? renderExternalBody(loc) : renderFoodProBody(loc);
+    const shouldOpen = opts.startOpen && (isOpen && liveItemCount > 0);
+
+    return `
+      <details class="location-card"
+               data-location="${loc.id}"
+               data-open-now="${isOpen}"
+               data-border="${loc.border || 'blue'}"
+               ${shouldOpen ? 'open' : ''}>
+        <summary class="venue-summary">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="venue-name truncate">${escapeHtml(loc.name)}</h3>
+              ${statusBadge(loc)}
+            </div>
+            <p class="venue-subtitle truncate">
+              ${escapeHtml(loc.subtitle || '')}${loc.subtitle ? ' · ' : ''}${countText}
+            </p>
+          </div>
+          <div class="hidden sm:flex items-center gap-1.5 flex-shrink-0">${paymentChips}</div>
+          <span class="chevron material-symbols-outlined">expand_more</span>
+        </summary>
+        <div>${body}</div>
+      </details>`;
+  }
+
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    toast.classList.remove('opacity-0');
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+      toast.classList.add('opacity-0');
+      toast.classList.remove('opacity-100');
+    }, 1800);
+  }
+
+  function getItemFromRow(row) {
+    try { return JSON.parse(decodeURIComponent(row.dataset.item)); }
+    catch { return null; }
+  }
+
+  // Update a row's visuals (logged class, count badge, log-icon name) without
+  // re-rendering the whole menu. Called after add / remove / +1.
+  function updateLogState(wrap, count) {
+    if (!wrap) return;
+    wrap.dataset.logCount = String(count);
+    const row = wrap.querySelector('.menu-row');
+    if (row) row.classList.toggle('logged', count > 0);
+    const numEl = wrap.querySelector('.log-count-badge .count-num');
+    if (numEl) numEl.textContent = count;
+    const logIcon = wrap.querySelector('.log-add');
+    if (logIcon) logIcon.textContent = count > 0 ? 'add' : 'add_circle';
+    const btn = wrap.querySelector('.log-add-btn');
+    if (btn) {
+      btn.setAttribute('aria-label', count > 0 ? 'Add another' : 'Log to tracker');
+      btn.setAttribute('title',      count > 0 ? 'Add another (+1)' : 'Log to tracker');
+    }
+    if (row) {
+      row.setAttribute('title',
+        count > 0 ? 'Click to remove all logs — or tap + to add another'
+                  : 'Click to log to tracker');
+    }
+  }
+
+  function wireRowEvents() {
+    document.querySelectorAll('.menu-row').forEach(row => {
+      // Row body click: toggle. 0 → add 1. >0 → remove all today's logs of this item.
+      row.addEventListener('click', async () => {
+        const item = getItemFromRow(row);
+        if (!item) { showToast('Could not log item'); return; }
+        const wrap = row.closest('.menu-item');
+        const current = parseInt(wrap?.dataset.logCount || '0', 10);
+        const k = keyOf(item.location_id, item.name);
+        if (current > 0) {
+          await MealLog.removeAllToday(item);
+          logCountMap.set(k, 0);
+          updateLogState(wrap, 0);
+          showToast(`Removed ${current}× ${item.name} from today's log`);
+        } else {
+          const logged = await MealLog.add(item);
+          logCountMap.set(k, 1);
+          updateLogState(wrap, 1);
+          showToast(`Logged ${item.name} · ${logged.kcal} kcal`);
+        }
+      });
+      // Keyboard accessibility (role="button")
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
+      });
+    });
+
+    // The "-" button — removes one instance (not all). Hidden when count is 0.
+    document.querySelectorAll('.log-sub-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const row = btn.closest('.menu-row');
+        const wrap = btn.closest('.menu-item');
+        const item = getItemFromRow(row);
+        if (!item) return;
+        const removed = await MealLog.removeOneToday(item);
+        if (!removed) return;
+        const newCount = await MealLog.todayCountOf(item);
+        logCountMap.set(keyOf(item.location_id, item.name), newCount);
+        updateLogState(wrap, newCount);
+        showToast(`Removed ${item.name} · ${newCount > 0 ? newCount + '× left' : 'none left'}`);
+      });
+    });
+
+    // The right-side "+" button — always adds one more, never removes.
+    document.querySelectorAll('.log-add-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const row = btn.closest('.menu-row');
+        const wrap = btn.closest('.menu-item');
+        const item = getItemFromRow(row);
+        if (!item) return;
+        const logged = await MealLog.add(item);
+        const newCount = await MealLog.todayCountOf(item);
+        logCountMap.set(keyOf(item.location_id, item.name), newCount);
+        updateLogState(wrap, newCount);
+        showToast(`${newCount}× ${item.name} logged · +${logged.kcal} kcal`);
+        // Subtle bounce on the badge so multi-tap feels responsive
+        const badge = wrap?.querySelector('.log-count-badge');
+        if (badge) {
+          badge.style.transition = 'transform .15s';
+          badge.style.transform = 'scale(1.15)';
+          setTimeout(() => { badge.style.transform = 'scale(1)'; }, 150);
+        }
+      });
+    });
+
+    // Star button — toggles favorite, does NOT log
+    document.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const row = btn.closest('.menu-row');
+        const wrap = btn.closest('.menu-item');
+        const item = getItemFromRow(row);
+        if (!item) return;
+        const added = await Favorites.toggle(item);
+        const k = keyOf(item.location_id, item.name);
+        if (added) favSet.add(k); else favSet.delete(k);
+        btn.classList.toggle('favorited', added);
+        const icon = btn.querySelector('.material-symbols-outlined');
+        icon.textContent = added ? 'star' : 'star_outline';
+        icon.style.fontVariationSettings = `'FILL' ${added ? 1 : 0}`;
+        btn.setAttribute('title', added ? 'Remove from favorites' : 'Save to favorites');
+        if (wrap) wrap.dataset.favorited = String(added);
+        showToast(added ? `Saved ${item.name} to favorites` : `Removed ${item.name} from favorites`);
+        // Re-render banner so newly-favorited item shows up if on today's menu
+        renderFavoritesBanner();
+      });
+    });
+
+    // Info chevron — toggles the macro dropdown beneath the row
+    document.querySelectorAll('.info-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const wrap = btn.closest('.menu-item');
+        if (!wrap) return;
+        const panel = wrap.querySelector('.nutrition-panel-wrap');
+        if (!panel) return;
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        wrap.classList.toggle('expanded', opening);
+        btn.classList.toggle('open', opening);
+        btn.setAttribute('title', opening ? 'Hide macros' : 'Show macros');
+        btn.setAttribute('aria-label', opening ? 'Hide macros' : 'Show macros');
+      });
+    });
+
+    // Plan button — adds to MealPlan, does NOT log
+    document.querySelectorAll('.plan-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const row = btn.closest('.menu-row');
+        const item = getItemFromRow(row);
+        if (!item) return;
+        const planned = await MealPlan.add(item);
+        btn.classList.add('planned');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        icon.textContent = 'check_circle';
+        showToast(`Planned ${item.name} · ~${planned.kcal} kcal`);
+        setTimeout(() => {
+          btn.classList.remove('planned');
+          icon.textContent = 'event_available';
+        }, 1400);
+      });
+    });
+
+    // "Show all meals" toggle inside each location card
+    document.querySelectorAll('.toggle-all-meals').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const det = btn.closest('details.location-card');
+        if (det) det.classList.toggle('show-all-meals');
+      });
+    });
+  }
+
+  function applyFilters() {
+    const q = (searchInput.value || '').toLowerCase().trim();
+    const filtering = !!(q || activeFilters.size);
+    const favsOnly = activeFilters.has('favorites');
+    const dietFilters = [...activeFilters].filter(f => f !== 'favorites');
+
+    // Filter individual items
+    document.querySelectorAll('.menu-item').forEach(el => {
+      const name = el.dataset.name;
+      const diet = el.dataset.dietary.split(',').filter(Boolean);
+      const matchSearch = !q || name.includes(q);
+      const matchDiet = dietFilters.length === 0 || dietFilters.every(f => diet.includes(f));
+      const matchFav = !favsOnly || el.dataset.favorited === 'true';
+      el.style.display = (matchSearch && matchDiet && matchFav) ? '' : 'none';
+    });
+
+    // Hide empty meal blocks when filtering
+    document.querySelectorAll('.meal-block').forEach(block => {
+      const visible = block.querySelectorAll('.menu-item:not([style*="display: none"])').length;
+      block.style.removeProperty('display');
+      if (filtering && visible === 0) block.style.display = 'none';
+    });
+
+    // While filtering: show all meals (so hits in non-current meals aren't hidden by CSS)
+    // and auto-expand venues with matches; hide venues with zero matches.
+    // When clearing: restore current-meal-only view and collapse accordions.
+    document.querySelectorAll('details.location-card').forEach(d => {
+      if (filtering) {
+        d.classList.add('show-all-meals');
+        const hasMatch = d.querySelectorAll('.menu-item:not([style*="display: none"])').length > 0;
+        d.open = hasMatch;
+        d.style.display = hasMatch ? '' : 'none';
+      } else {
+        d.classList.remove('show-all-meals');
+        d.style.display = '';
+        d.open = d.dataset.openNow === 'true' && d.querySelectorAll('.menu-item').length > 0;
+      }
+    });
+  }
+
+  function wireFilters() {
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const f = pill.dataset.filter;
+        const turningOn = !activeFilters.has(f);
+        if (turningOn) activeFilters.add(f); else activeFilters.delete(f);
+        pill.classList.toggle('pill-active', turningOn);
+        pill.setAttribute('aria-pressed', String(turningOn));
+        applyFilters();
+      });
+    });
+    searchInput.addEventListener('input', applyFilters);
+  }
+
+  async function renderFavoritesBanner() {
+    const banner = document.getElementById('favs-banner');
+    if (!banner || !lastData) return;
+    const projected = lastData.locations.map(locForSelectedDate);
+    const hits = await Favorites.onMenu(projected);
+    if (hits.length === 0) {
+      banner.classList.add('hidden');
+      banner.classList.remove('flex');
+      return;
+    }
+    banner.classList.remove('hidden');
+    banner.classList.add('flex');
+    banner.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#F1AB00]" style="font-variation-settings: 'FILL' 1;">star</span>
+        <span class="font-label-bold uppercase tracking-wider text-[11px]">${hits.length} ${hits.length === 1 ? 'favorite is' : 'favorites are'} on the menu</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${hits.slice(0, 10).map(h => `
+          <button class="fav-chip" type="button" data-loc="${escapeHtml(h.location_id)}">
+            <span class="material-symbols-outlined text-[14px] text-[#F1AB00]" style="font-variation-settings: 'FILL' 1;">star</span>
+            ${escapeHtml(h.name)} <span class="opacity-60">· ${escapeHtml(h.location_name)}</span>
+          </button>
+        `).join('')}
+        ${hits.length > 10 ? `<span class="text-[11px] opacity-70">+${hits.length - 10} more</span>` : ''}
+      </div>`;
+    // Wire chips: click jumps to the location's accordion and opens it
+    banner.querySelectorAll('.fav-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const det = document.querySelector(`details[data-location="${chip.dataset.loc}"]`);
+        if (!det) return;
+        det.open = true;
+        det.classList.add('show-all-meals');
+        det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  // ----- Compare modal (Glasgow vs Lothian) -------------------------------
+  function compareLocations(idA, idB) {
+    if (!lastData) return null;
+    const a = lastData.locations.find(l => l.id === idA);
+    const b = lastData.locations.find(l => l.id === idB);
+    if (!a || !b) return null;
+    const dayA = (a.menus_by_date || {})[selectedDate] || { items: a.items || [] };
+    const dayB = (b.menus_by_date || {})[selectedDate] || { items: b.items || [] };
+    return { a: { loc: a, items: dayA.items || [] }, b: { loc: b, items: dayB.items || [] } };
+  }
+
+  function totalsFor(items) {
+    const goals = Goals.get();
+    const valid = items.filter(i => i.kcal != null);
+    if (valid.length === 0) return { count: items.length, valid: 0, avgKcal: 0, avgProtein: 0, avgScore: null, top: null };
+    const sum = (k) => valid.reduce((s, i) => s + (+i[k] || 0), 0);
+    const scores = valid.map(i => HealthScore.compute(i, goals)).filter(s => s != null);
+    const top = [...valid].sort((x, y) => (HealthScore.compute(y, goals) || 0) - (HealthScore.compute(x, goals) || 0))[0];
+    return {
+      count: items.length,
+      valid: valid.length,
+      avgKcal: Math.round(sum('kcal') / valid.length),
+      avgProtein: Math.round(sum('protein_g') / valid.length),
+      avgScore: scores.length ? Math.round(scores.reduce((s,n)=>s+n,0) / scores.length) : null,
+      top,
+    };
+  }
+
+  // Compare modal state — which mode are we in (side-by-side vs item-vs-item)?
+  let compareMode = 'sidebyside';
+  // For item mode: selected item names by side
+  let compareItemSel = { left: null, right: null };
+
+  // All items across all venues on the selected day (for picker dropdowns)
+  function allItemsToday() {
+    if (!lastData || !selectedDate) return [];
+    const out = [];
+    for (const loc of lastData.locations) {
+      const day = (loc.menus_by_date || {})[selectedDate] || { items: loc.items || [] };
+      for (const it of (day.items || [])) {
+        if (it.kcal != null) out.push({ ...it, location_id: loc.id, location_name: loc.name });
+      }
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function renderCompareModal() {
+    // Top-level dispatch by mode. All branches share the modal shell.
+    if (compareMode === 'item')       return renderItemCompare();
+    if (compareMode === 'sidebyside') return renderSideBySide();
+    return renderVenueCompare();
+  }
+
+  // ---- Glasgow + Lothian side-by-side (full menus, both visible) ----------
+  function renderSideBySide() {
+    const c = compareLocations('glasgow', 'lothian');
+    const meta    = document.getElementById('compare-meta');
+    const content = document.getElementById('compare-content');
+    if (!c) { content.innerHTML = `<p class="text-center py-8 text-[#6B6B6B]">Compare data unavailable.</p>`; return; }
+    const goals = Goals.get();
+    const dateText = selectedDate
+      ? new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+      : 'today';
+    meta.textContent = `Both halls' menus for ${dateText} — scroll each independently`;
+
+    function renderColumn(side) {
+      const loc = side.loc;
+      const items = side.items || [];
+      const status = Hours.status(loc.hours);
+      const valid = items.filter(i => i.kcal != null);
+      const avgKcal = valid.length ? Math.round(valid.reduce((s,i) => s + i.kcal, 0) / valid.length) : null;
+
+      // Group items by meal -> station
+      const groups = new Map();
+      for (const it of items) {
+        const meal = it.meal || 'Menu';
+        const st = it.station || '';
+        if (!groups.has(meal)) groups.set(meal, new Map());
+        if (!groups.get(meal).has(st)) groups.get(meal).set(st, []);
+        groups.get(meal).get(st).push(it);
+      }
+      const mealOrder = ['Breakfast','Brunch','Lunch','Dinner','All Day','Menu'];
+      const sortedMeals = [...groups.keys()].sort((a, b) => {
+        const ai = mealOrder.indexOf(a), bi = mealOrder.indexOf(b);
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      });
+
+      const body = sortedMeals.length === 0
+        ? `<div class="sxs-empty">${escapeHtml(loc.error || 'No items today.')}</div>`
+        : sortedMeals.map(meal => {
+            const stations = groups.get(meal);
+            const itemCount = [...stations.values()].reduce((n, arr) => n + arr.length, 0);
+            const stationBlocks = [...stations.entries()].map(([st, arr]) => {
+              const itemsHtml = arr.map(it => {
+                const dots = (it.dietary || []).map(d => `<span class="diet-dot diet-${d}" title="${escapeHtml(DIETARY_LABEL[d] || d)}"></span>`).join('');
+                const conflicts = Allergens.conflicts(it, goals);
+                const violates = Allergens.violatesPref(it, goals);
+                const hasConflict = conflicts.length > 0 || violates;
+                const isBad = isImplausibleKcal(it);
+                const kcalText = it.kcal == null ? '—' : isBad ? '?' : `${it.kcal}`;
+                return `
+                  <div class="sxs-item ${isBad ? 'has-bad-data' : ''} ${hasConflict ? 'allergen-conflict' : ''}"
+                       title="${escapeHtml(it.name)}${it.kcal != null ? ' · ' + it.kcal + ' kcal' : ''}${hasConflict ? ' · ⚠ contains ' + conflicts.map(c => Allergens.LABELS[c] || c).join(', ') : ''}">
+                    <span class="nm">${escapeHtml(it.name)}</span>
+                    <span class="dots-mini">${dots}</span>
+                    <span class="kc">${kcalText}</span>
+                  </div>`;
+              }).join('');
+              return st ? `<div class="sxs-station">${escapeHtml(st)}</div>${itemsHtml}` : itemsHtml;
+            }).join('');
+            return `
+              <div class="sxs-meal">
+                <span>${escapeHtml(meal)}</span>
+                <span class="count">${itemCount} items</span>
+              </div>
+              ${stationBlocks}`;
+          }).join('');
+
+      return `
+        <div class="sxs-col">
+          <div class="sxs-head">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="name">${escapeHtml(loc.name)}</span>
+              <span class="status-badge ${status.tone}"><span class="dot"></span>${escapeHtml(status.label)}</span>
+            </div>
+            <div class="totals">
+              ${items.length} ${items.length === 1 ? 'item' : 'items'}${avgKcal ? ` · ${avgKcal} kcal avg` : ''}
+            </div>
+          </div>
+          <div class="sxs-body">${body}</div>
+        </div>`;
+    }
+
+    content.innerHTML = `<div class="sxs-grid">${renderColumn(c.a)}${renderColumn(c.b)}</div>`;
+  }
+
+  // ---- Item-by-item compare -----------------------------------------------
+  function renderItemCompare() {
+    const items = allItemsToday();
+    const meta = document.getElementById('compare-meta');
+    const content = document.getElementById('compare-content');
+    const goals = Goals.get();
+    meta.textContent = `Pick two items from any venue · personalized to "${goals.body_goal}"`;
+
+    if (items.length === 0) {
+      content.innerHTML = `<p class="text-center py-8 text-[#6B6B6B]">No items with nutrition data on today's menu.</p>`;
+      return;
+    }
+
+    // Initialize selections to first two distinct items if not yet picked
+    const findItem = (key) => items.find(i => `${i.location_id}::${i.name}` === key);
+    if (!compareItemSel.left || !findItem(compareItemSel.left))   compareItemSel.left  = `${items[0].location_id}::${items[0].name}`;
+    if (!compareItemSel.right || !findItem(compareItemSel.right)) compareItemSel.right = `${(items[1] || items[0]).location_id}::${(items[1] || items[0]).name}`;
+
+    const optsHtml = items.map(i => {
+      const v = `${i.location_id}::${i.name}`;
+      return `<option value="${escapeHtml(v)}">${escapeHtml(i.name)} — ${escapeHtml(i.location_name)}</option>`;
+    }).join('');
+
+    function detailRow(label, val, unit, sideClass) {
+      // Round to 1 decimal so we never show "29.799999999999997g"
+      const display = val == null ? '—' : `${Math.round(val * 10) / 10}${unit}`;
+      return `<div class="item-detail-row"><span class="label">${label}</span><span class="val ${sideClass}">${display}</span></div>`;
+    }
+
+    // Helper: compare two numeric values and tag who's "better" for the goal.
+    // For most macros lower-is-better for cut/maintain, higher-is-better for protein/fiber on all goals.
+    function classify(left, right, key) {
+      if (left == null || right == null) return ['',''];
+      const lowerBetter = ['kcal','sodium_mg','sugars_g','saturated_fat_g'].includes(key);
+      const higherBetter = ['protein_g','fiber_g'].includes(key);
+      if (left === right) return ['',''];
+      const leftIsBetter =
+        (lowerBetter  && left < right) ||
+        (higherBetter && left > right);
+      return leftIsBetter ? ['better','worse'] : ['worse','better'];
+    }
+
+    function renderSide(side, sel) {
+      const it = findItem(sel);
+      if (!it) return `<div class="item-pick-card"><p class="text-[#6B6B6B] text-sm">Select an item…</p></div>`;
+      const otherSel = side === 'left' ? compareItemSel.right : compareItemSel.left;
+      const other = findItem(otherSel);
+      const score = HealthScore.compute(it, goals);
+      const badge = score == null ? '' : (() => {
+        const b = HealthScore.badgeFor(score);
+        return `<span class="health-chip ${b.tone}" title="Health score ${score}/99 · ${b.text}">${b.label}</span>`;
+      })();
+
+      // Per-row comparisons
+      const cmp = (key) => other ? classify(it[key], other[key], key)[side === 'left' ? 0 : 1] : '';
+
+      // Allergen/diet flags relative to user's goals
+      const conflicts = Allergens.conflicts(it, goals);
+      const violates = Allergens.violatesPref(it, goals);
+      const warning = conflicts.length ? `Avoid: ${conflicts.map(c => Allergens.LABELS[c]||c).join(', ')}`
+                   : violates ? `Not ${goals.dietary_pref}` : '';
+
+      return `
+        <div class="item-pick-card">
+          <select data-side="${side}" class="mb-3">${optsHtml.replace(`value="${escapeHtml(sel)}"`, `value="${escapeHtml(sel)}" selected`)}</select>
+
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="min-w-0">
+              <h3 class="font-bold text-[#1A1A1A] text-base leading-tight truncate" style="font-family:'DM Sans',sans-serif">${escapeHtml(it.name)}</h3>
+              <p class="text-xs text-[#6B6B6B] truncate">${escapeHtml(it.location_name)}${it.station ? ' · ' + escapeHtml(it.station) : ''}</p>
+            </div>
+            ${badge}
+          </div>
+          ${warning ? `<div class="allergen-warn mb-3"><span class="material-symbols-outlined text-[12px]">warning</span> ${escapeHtml(warning)}</div>` : ''}
+
+          ${detailRow('Calories',   it.kcal,            ' kcal', cmp('kcal'))}
+          ${detailRow('Protein',    it.protein_g,       'g',     cmp('protein_g'))}
+          ${detailRow('Carbs',      it.carbs_g,         'g',     '')}
+          ${detailRow('Fat',        it.fat_g,           'g',     '')}
+          ${detailRow('Fiber',      it.fiber_g,         'g',     cmp('fiber_g'))}
+          ${detailRow('Sugars',     it.sugars_g,        'g',     cmp('sugars_g'))}
+          ${detailRow('Sodium',     it.sodium_mg,       'mg',    cmp('sodium_mg'))}
+          ${detailRow('Sat. Fat',   it.saturated_fat_g, 'g',     cmp('saturated_fat_g'))}
+        </div>`;
+    }
+
+    const left  = findItem(compareItemSel.left);
+    const right = findItem(compareItemSel.right);
+    const scoreL = left  ? HealthScore.compute(left,  goals) : null;
+    const scoreR = right ? HealthScore.compute(right, goals) : null;
+    const winner = (scoreL == null || scoreR == null || scoreL === scoreR) ? null
+                 : (scoreL > scoreR ? 'left' : 'right');
+    const winnerName = winner ? (winner === 'left' ? left.name : right.name) : null;
+    const diff = (scoreL != null && scoreR != null) ? Math.abs(scoreL - scoreR) : null;
+
+    content.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        ${renderSide('left',  compareItemSel.left)}
+        ${renderSide('right', compareItemSel.right)}
+      </div>
+      ${winnerName ? `
+        <div class="bg-[#FFF8E1] border border-[#F1AB00]/30 rounded-xl p-4 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[#F1AB00] text-[28px]" style="font-variation-settings:'FILL' 1">emoji_events</span>
+          <div>
+            <p class="font-bold text-[#1A1A1A] text-sm" style="font-family:'DM Sans',sans-serif">${escapeHtml(winnerName)} wins for your "${goals.body_goal}" goal</p>
+            <p class="text-xs text-[#6B6B6B]">${diff}-point health score difference</p>
+          </div>
+        </div>` : `
+        <div class="bg-[#F6F6F6] rounded-xl p-3 text-center text-sm text-[#6B6B6B]">
+          ${scoreL == null && scoreR == null ? 'No score data for either pick.' : 'Tied — they score the same for your goal.'}
+        </div>`}
+    `;
+
+    // Rebind on every render (selects are new DOM)
+    content.querySelectorAll('select[data-side]').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        compareItemSel[e.target.dataset.side] = e.target.value;
+        renderItemCompare();
+      });
+    });
+  }
+
+  // ---- Venue-by-venue compare (Glasgow vs Lothian, previously the only mode)
+  function renderVenueCompare() {
+    const c = compareLocations('glasgow', 'lothian');
+    const content = document.getElementById('compare-content');
+    const meta = document.getElementById('compare-meta');
+    if (!c) { content.innerHTML = `<p class="text-[#6B6B6B] text-center py-8">Compare data unavailable.</p>`; return; }
+
+    const tA = totalsFor(c.a.items);
+    const tB = totalsFor(c.b.items);
+    const goals = Goals.get();
+    meta.textContent = `${selectedDate ? new Date(selectedDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}) : 'Today'} · Personalized to "${goals.body_goal}" goal`;
+
+    const statusA = Hours.status(c.a.loc.hours);
+    const statusB = Hours.status(c.b.loc.hours);
+    const verdictKcal    = tA.avgKcal < tB.avgKcal ? 'A' : tB.avgKcal < tA.avgKcal ? 'B' : 'tie';
+    const verdictProtein = tA.avgProtein > tB.avgProtein ? 'A' : tB.avgProtein > tA.avgProtein ? 'B' : 'tie';
+    const verdictScore   = (tA.avgScore || 0) > (tB.avgScore || 0) ? 'A' : (tB.avgScore || 0) > (tA.avgScore || 0) ? 'B' : 'tie';
+
+    const winnerLabel = (w) => w === 'tie' ? 'tie' : w === 'A' ? c.a.loc.name : c.b.loc.name;
+    const winCount = { A: 0, B: 0 };
+    [verdictKcal, verdictProtein, verdictScore].forEach(v => { if (v !== 'tie') winCount[v]++; });
+    const overall = winCount.A > winCount.B ? c.a.loc.name : winCount.B > winCount.A ? c.b.loc.name : 'tie';
+
+    function venueColumn(side, t, loc, statusObj) {
+      return `
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-base text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">${escapeHtml(loc.name)}</h3>
+            <span class="status-badge ${statusObj.tone}"><span class="dot"></span>${escapeHtml(statusObj.label)}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <div class="bg-[#F6F6F6] rounded-xl p-2.5 text-center">
+              <p class="text-[10px] text-[#6B6B6B] uppercase tracking-widest font-bold">Items</p>
+              <p class="font-bold text-lg text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">${t.count}</p>
+            </div>
+            <div class="bg-[#F6F6F6] rounded-xl p-2.5 text-center">
+              <p class="text-[10px] text-[#6B6B6B] uppercase tracking-widest font-bold">Avg kcal</p>
+              <p class="font-bold text-lg text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">${t.avgKcal}</p>
+            </div>
+            <div class="bg-[#F6F6F6] rounded-xl p-2.5 text-center">
+              <p class="text-[10px] text-[#6B6B6B] uppercase tracking-widest font-bold">Health</p>
+              <p class="font-bold text-lg text-[#1A1A1A]" style="font-family:'DM Sans',sans-serif">${t.avgScore ?? '—'}</p>
+            </div>
+          </div>
+          <div class="text-[11px] uppercase tracking-widest font-bold text-[#6B6B6B] mb-2">Top pick (your goal)</div>
+          ${t.top ? `
+            <div class="bg-white border border-[#E9E9E9] rounded-xl p-3 mb-3">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-bold text-sm text-[#1A1A1A] truncate">${escapeHtml(t.top.name)}</p>
+                <span class="health-chip green">${HealthScore.compute(t.top, goals)}</span>
+              </div>
+              <p class="text-xs text-[#6B6B6B] mt-0.5">${t.top.kcal} kcal · ${t.top.protein_g || 0}g protein · ${escapeHtml(t.top.station || '')}</p>
+            </div>
+          ` : `<p class="text-xs text-[#6B6B6B] italic mb-3">No items with nutrition data.</p>`}
+        </div>`;
+    }
+
+    function badge(verdict, side) {
+      if (verdict === 'tie') return '<span class="text-[10px] font-bold uppercase tracking-widest text-[#6B6B6B]">Tie</span>';
+      return verdict === side
+        ? '<span class="text-[10px] font-bold uppercase tracking-widest text-[#2D8A4E]">Wins</span>'
+        : '';
+    }
+
+    content.innerHTML = `
+      <div class="flex flex-col sm:flex-row gap-4 mb-4">
+        ${venueColumn('A', tA, c.a.loc, statusA)}
+        <div class="hidden sm:block w-px bg-[#E9E9E9]"></div>
+        ${venueColumn('B', tB, c.b.loc, statusB)}
+      </div>
+
+      <div class="bg-[#FFF8E1] border border-[#F1AB00]/30 rounded-xl p-4">
+        <h4 class="font-bold text-sm text-[#1A1A1A] mb-3 flex items-center gap-2" style="font-family:'DM Sans',sans-serif">
+          <span class="material-symbols-outlined text-[#F1AB00] text-[18px]">emoji_events</span>
+          Head-to-head
+        </h4>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#6B6B6B]">Lower-calorie average</span>
+            <span class="font-bold text-[#1A1A1A]">${winnerLabel(verdictKcal)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#6B6B6B]">Higher-protein average</span>
+            <span class="font-bold text-[#1A1A1A]">${winnerLabel(verdictProtein)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#6B6B6B]">Higher health score</span>
+            <span class="font-bold text-[#1A1A1A]">${winnerLabel(verdictScore)}</span>
+          </div>
+          <div class="border-t border-[#F1AB00]/30 pt-2 flex items-center justify-between gap-2">
+            <span class="font-bold text-[#1A1A1A]">For your "${goals.body_goal}" goal</span>
+            <span class="font-bold text-[#2D8A4E]">${overall === 'tie' ? "It's a tie" : '→ ' + overall}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDayPicker(data) {
+    const dates = data.available_dates || [];
+    const picker = document.getElementById('day-picker');
+    if (dates.length <= 1) { picker.classList.add('hidden'); return; }
+    picker.classList.remove('hidden');
+    picker.classList.add('flex');
+    const today = new Date().toISOString().slice(0,10);
+    picker.innerHTML = dates.map(d => {
+      const [y, mo, da] = d.split('-').map(Number);
+      const date = new Date(y, mo - 1, da);
+      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+      const niceDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const isToday = d === today;
+      const isActive = d === selectedDate;
+      return `<button class="day-pill ${isActive ? 'active' : ''}" data-date="${d}" type="button">
+        <span class="label-day">${isToday ? 'Today' : dayName}</span>
+        <span class="label-date">${niceDate}</span>
+      </button>`;
+    }).join('');
+    picker.querySelectorAll('.day-pill').forEach(p => {
+      p.addEventListener('click', () => {
+        selectedDate = p.dataset.date;
+        // Re-render
+        renderData(lastData);
+      });
+    });
+  }
+
+  function renderData(data) {
+    lastData = data;
+    // Pick default selected date = today if available, else first
+    if (!selectedDate && data.available_dates && data.available_dates.length) {
+      const today = new Date().toISOString().slice(0,10);
+      selectedDate = data.available_dates.includes(today) ? today : data.available_dates[0];
+    }
+
+    renderDayPicker(data);
+    renderFavoritesBanner();
+
+    // Project each location onto the selected date before grouping by open/closed
+    const projected = data.locations.map(locForSelectedDate);
+
+    const openLocs = [];
+    const closedLocs = [];
+    for (const loc of projected) {
+      const st = Hours.status(loc.hours);
+      (st.open === true ? openLocs : closedLocs).push(loc);
+    }
+
+    const sectionHtml = (title, locs, opts, closed) => {
+      if (!locs.length) return '';
+      return `
+        <section class="space-y-2.5">
+          <h2 class="section-header${closed ? ' closed' : ''}">
+            <span class="pulse"></span>
+            ${title}
+            <span class="section-count">${locs.length}</span>
+          </h2>
+          <div class="space-y-2.5">
+            ${locs.map(l => renderLocation(l, opts)).join('')}
+          </div>
+        </section>`;
+    };
+
+    root.innerHTML =
+      sectionHtml('Open now', openLocs, { startOpen: openLocs.length <= 1 }, false) +
+      sectionHtml('Closed / external', closedLocs, { startOpen: false }, true);
+
+    // Short refresh time: "2:48 AM" (no seconds, no full date — the date is
+    // already shown right before this in the same status line).
+    const gen = data.generated_at
+      ? new Date(data.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      : 'unknown';
+    const totalItems = projected.reduce((n, l) => n + ((l.items||[]).length), 0);
+    const dateLabel = selectedDate
+      ? new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+      : '';
+    meta.textContent = `${dateLabel} · ${openLocs.length} open · ${totalItems} items · refreshed ${gen}`;
+    // Placeholder is set in HTML to the static "Search all halls and stations…"
+    // — keeping the count out of the placeholder avoids re-renders flashing the
+    // input. The count lives in the status line right above instead.
+
+    wireRowEvents();
+    wireFilters();
+  }
+
+  async function loadAndRender() {
+    // Prime per-user state (goals cache, favorites, today's log) before the
+    // first render so the sync render loop reads correct values.
+    await Goals.load();
+    await loadUserState();
+
+    // Live data from Supabase first; fall back to the bundled static file when
+    // offline (file://) or before the scraper has pushed a snapshot.
+    try {
+      const data = await Menus.current();
+      if (data && data.locations) { renderData(data); return; }
+    } catch (e) { /* fall through to static/file */ }
+
+    // Inline-loaded static script (works over http:// + most file://)
+    if (window.MENU_DATA && window.MENU_DATA.locations) {
+      renderData(window.MENU_DATA);
+      return;
+    }
+    // Fallback: try fetching the JSON (works over http://, blocked on file:// in Chrome)
+    try {
+      const resp = await fetch('data/menus.json');
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.locations) { renderData(data); return; }
+      }
+    } catch (e) { /* fall through to error */ }
+
+    // Last-resort: show actionable instructions for the most common cause.
+    const isFile = location.protocol === 'file:';
+    showError(
+      (window.__MENU_LOAD_ERROR || 'Could not load menu data.') +
+      (isFile
+        ? '\n\nYou are opening this via file://. Some browsers block local data file loads. From the project root run:\n\n    python -m http.server 8765\n\nthen visit http://localhost:8765/menus.html'
+        : '\n\nMake sure data/menus.json exists. From the project root run:\n\n    python scraper/scrape.py')
+    );
+  }
+
+  // Render now if DOM is ready, otherwise wait. Avoids the case where this
+  // script runs after DOMContentLoaded has already fired.
+  // Compare modal wiring (Glasgow vs Lothian)
+  function openCompare()  {
+    const m = document.getElementById('compare-modal');
+    if (!m) return;
+    renderCompareModal();
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function closeCompare() {
+    const m = document.getElementById('compare-modal');
+    if (!m) return;
+    m.classList.add('hidden'); m.classList.remove('flex');
+  }
+  document.getElementById('open-compare-btn')?.addEventListener('click', openCompare);
+  document.getElementById('close-compare-btn')?.addEventListener('click', closeCompare);
+  document.getElementById('compare-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'compare-modal') closeCompare();
+  });
+
+  // Legend modal — same pattern as compare modal
+  function openLegend()  {
+    const m = document.getElementById('legend-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function closeLegend() {
+    const m = document.getElementById('legend-modal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  }
+  document.getElementById('open-legend-btn')?.addEventListener('click', openLegend);
+  document.getElementById('close-legend-btn')?.addEventListener('click', closeLegend);
+  document.getElementById('legend-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'legend-modal') closeLegend();
+  });
+  // Close any open modal on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeCompare();
+    closeLegend();
+  });
+  // Mode toggle (Venues / Items)
+  document.querySelectorAll('.compare-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.compare-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      compareMode = btn.dataset.mode;
+      renderCompareModal();
+    });
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadAndRender);
+  } else {
+    loadAndRender();
+  }
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>ScottySwipes — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  * { font-family:'Inter',sans-serif; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .otp-input:focus { border-color:#F1AB00; box-shadow:0 0 0 3px rgba(241,171,0,.18); }
+  input:focus { outline:none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-[#002975]">
+
+<!-- LEFT panel: brand + hero -->
+<section class="relative w-full md:w-1/2 bg-[#002975] flex flex-col justify-between p-8 md:p-14 min-h-[45vh] md:min-h-screen overflow-hidden">
+  <!-- subtle dot grid -->
+  <div class="absolute inset-0 opacity-[0.04]" style="background-image:radial-gradient(#fff 1px,transparent 1px);background-size:28px 28px;"></div>
+
+  <!-- wordmark -->
+  <div class="relative z-10 flex items-center gap-2.5">
+    <svg viewBox="0 0 28 34" width="28" height="34" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="text-white font-bold text-xl tracking-tight" style="font-family:DM Sans, system-ui, sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+  </div>
+
+  <!-- hero copy -->
+  <div class="relative z-10 my-8 md:my-0">
+    <p class="text-[#F1AB00] font-bold text-sm uppercase tracking-widest mb-4">UCR Campus Only</p>
+    <h1 class="text-white font-bold leading-tight mb-4" style="font-family:DM Sans, system-ui, sans-serif;font-size:clamp(2rem,5vw,3.2rem)">
+      Your swipes,<br/>your terms.
+    </h1>
+    <p class="text-white/60 text-base leading-relaxed max-w-sm">
+      Trade dining dollars, meal blocks, and guest passes with your fellow Highlanders. Fast, safe, and always on campus.
+    </p>
+  </div>
+
+  <!-- feature chips -->
+  <div class="relative z-10 flex flex-wrap gap-3">
+    <div class="flex items-center gap-2 bg-white/8 border border-white/10 rounded-full px-4 py-2">
+      <span class="material-symbols-outlined text-[#F1AB00] text-[18px]" style="font-variation-settings:'FILL' 1">lock_open</span>
+      <span class="text-white/80 text-sm font-medium">Passwordless</span>
+    </div>
+    <div class="flex items-center gap-2 bg-white/8 border border-white/10 rounded-full px-4 py-2">
+      <span class="material-symbols-outlined text-[#F1AB00] text-[18px]" style="font-variation-settings:'FILL' 1">verified_user</span>
+      <span class="text-white/80 text-sm font-medium">UCR Verified</span>
+    </div>
+    <div class="flex items-center gap-2 bg-white/8 border border-white/10 rounded-full px-4 py-2">
+      <span class="material-symbols-outlined text-[#F1AB00] text-[18px]">bolt</span>
+      <span class="text-white/80 text-sm font-medium">Instant Swap</span>
+    </div>
+  </div>
+
+  <!-- green glow blob -->
+  <div class="absolute -bottom-20 -left-20 w-72 h-72 rounded-full" style="background:radial-gradient(circle,rgba(241,171,0,.18) 0%,transparent 70%);pointer-events:none"></div>
+</section>
+
+<!-- RIGHT panel: form -->
+<main class="w-full md:w-1/2 flex items-center justify-center p-6 md:p-14 bg-white">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8 md:hidden">
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <svg viewBox="0 0 28 34" width="22" height="27" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+        <span class="font-bold text-xl text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+      </div>
+    </div>
+    <h2 class="font-bold text-2xl text-[#1A1A1A] mb-1" style="font-family:DM Sans, system-ui, sans-serif">Sign in</h2>
+    <p class="text-[#6B6B6B] text-sm mb-8">Use your official <span class="font-semibold text-[#1A1A1A]">@ucr.edu</span> email to continue.</p>
+
+    <!-- Email step -->
+    <div id="email-step" class="space-y-4">
+      <div>
+        <label class="block text-sm font-bold text-[#1A1A1A] mb-2">Student Email</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-[20px]">mail</span>
+          <input id="email" type="email" placeholder="netid@ucr.edu" required
+            class="block w-full pl-11 pr-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl text-[#1A1A1A] placeholder:text-[#6B6B6B] font-medium focus:border-[#F1AB00] transition-colors bg-white"/>
+        </div>
+        <p class="text-red-500 text-xs mt-1.5 hidden font-medium" id="email-error">Please enter a valid @ucr.edu email.</p>
+      </div>
+      <button onclick="sendOTP()"
+        class="w-full bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold py-3.5 rounded-2xl transition-colors text-sm flex items-center justify-center gap-2">
+        Continue
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </button>
+      <p class="text-center text-xs text-[#6B6B6B]">One-time code · no password stored · UCR only</p>
+    </div>
+
+    <!-- OTP step -->
+    <div id="otp-step" class="hidden space-y-5">
+      <div class="text-center">
+        <div class="w-14 h-14 rounded-2xl bg-[#FFF3CC] flex items-center justify-center mx-auto mb-3">
+          <span class="material-symbols-outlined text-[#F1AB00] text-[28px]" style="font-variation-settings:'FILL' 1">mark_email_read</span>
+        </div>
+        <p class="text-[#6B6B6B] text-sm">We sent a code to</p>
+        <p class="font-bold text-[#1A1A1A]" id="display-email">netid@ucr.edu</p>
+      </div>
+      <div class="flex justify-between gap-2" id="otp-container">
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1 of 6"/>
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2 of 6"/>
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3 of 6"/>
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4 of 6"/>
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5 of 6"/>
+        <input class="otp-input flex-1 h-14 text-center text-2xl font-bold border-2 border-[#E9E9E9] rounded-2xl bg-white focus:border-[#F1AB00] transition-colors" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6 of 6"/>
+      </div>
+      <p class="text-red-500 text-xs text-center hidden font-medium" id="otp-error">That code didn't match. Try again.</p>
+      <button onclick="verifyOTP()"
+        class="w-full bg-[#002975] hover:bg-[#2C2C2C] text-white font-bold py-3.5 rounded-2xl transition-colors text-sm">
+        Verify &amp; Enter Marketplace
+      </button>
+      <button onclick="resetForm()" class="w-full text-[#6B6B6B] hover:text-[#1A1A1A] font-semibold text-sm transition-colors py-1">
+        ← Change email
+      </button>
+    </div>
+
+    <p class="text-center text-xs text-[#6B6B6B] mt-8">
+      By continuing you agree to the <a href="terms.html" class="underline hover:text-[#1A1A1A]">Terms</a> and
+      <a href="privacy.html" class="underline hover:text-[#1A1A1A]">Privacy Policy</a>.
+    </p>
+    <p class="text-center text-xs text-[#6B6B6B] mt-2">© 2026 ScottySwipes · Built for Highlanders by Highlanders · Not affiliated with UCR</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+  const SS = window.ScottySwipes;
+
+  // Already signed in? Skip the form entirely.
+  (async () => {
+    const { data } = await SS.sb.auth.getSession();
+    if (data.session) window.location.replace('marketplace.html');
+  })();
+
+  // Step 1: validate the @ucr.edu address and ask Supabase to send a code.
+  async function sendOTP() {
+    const email = document.getElementById('email').value.toLowerCase().trim();
+    const err   = document.getElementById('email-error');
+    const sendBtn = document.querySelector('#email-step button');
+    if (!/^[a-zA-Z0-9._%+-]+@ucr\.edu$/.test(email)) {
+      err.textContent = 'Please enter a valid @ucr.edu email.';
+      err.classList.remove('hidden');
+      document.getElementById('email').classList.add('border-red-400');
+      return;
+    }
+    err.classList.add('hidden');
+
+    // Lock the button while the request is in flight — a double-click would
+    // fire a second OTP request and trip Supabase's 60s resend rate limit.
+    const originalBtn = sendBtn.innerHTML;
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Sending code...';
+
+    const { error } = await SS.Session.signInRequest(email);
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = originalBtn;
+    if (error) {
+      err.textContent = error.message || 'Could not send a code. Try again.';
+      err.classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('display-email').textContent = email;
+    const emailStep = document.getElementById('email-step');
+    const otpStep   = document.getElementById('otp-step');
+    emailStep.style.opacity = '0'; emailStep.style.transform = 'translateY(-8px)';
+    setTimeout(() => {
+      emailStep.classList.add('hidden');
+      otpStep.classList.remove('hidden');
+      otpStep.style.opacity = '0'; otpStep.style.transform = 'translateY(8px)';
+      requestAnimationFrame(() => {
+        otpStep.style.transition = 'all .25s';
+        otpStep.style.opacity = '1'; otpStep.style.transform = 'translateY(0)';
+        document.querySelector('.otp-input').focus();
+      });
+    }, 200);
+  }
+
+  function resetForm() {
+    document.getElementById('otp-step').classList.add('hidden');
+    document.getElementById('otp-error').classList.add('hidden');
+    const es = document.getElementById('email-step');
+    es.classList.remove('hidden');
+    es.style.opacity = '1'; es.style.transform = 'none';
+  }
+
+  // OTP boxes: digits only, auto-advance, backspace walks left, pasting the
+  // whole code distributes it, and a complete code auto-verifies.
+  const otpInputs = Array.from(document.querySelectorAll('.otp-input'));
+  function fillCode(digits, from = 0) {
+    const chars = digits.replace(/\D+/g, '').slice(0, otpInputs.length - from).split('');
+    chars.forEach((ch, j) => { otpInputs[from + j].value = ch; });
+    const next = Math.min(from + chars.length, otpInputs.length - 1);
+    otpInputs[next].focus();
+    if (collectCode().length === otpInputs.length) verifyOTP();
+  }
+  otpInputs.forEach((inp, i, arr) => {
+    inp.addEventListener('input', () => {
+      const v = inp.value.replace(/\D+/g, '');
+      if (v.length > 1) { inp.value = ''; fillCode(v, i); return; }  // OS/keyboard autofill dumps all 6 here
+      inp.value = v;
+      if (v && i < arr.length - 1) arr[i + 1].focus();
+      else if (v && collectCode().length === arr.length) verifyOTP();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && i > 0) { arr[i - 1].value = ''; arr[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === 'Enter') verifyOTP();
+    });
+    inp.addEventListener('paste', e => {
+      e.preventDefault();
+      fillCode(e.clipboardData?.getData('text') || '', i);
+    });
+  });
+
+  function collectCode() {
+    return Array.from(document.querySelectorAll('.otp-input')).map(i => i.value.trim()).join('');
+  }
+
+  // Step 2: verify the 6-digit code and enter the marketplace.
+  async function verifyOTP() {
+    const btn    = document.querySelector('#otp-step button');  // first = Verify
+    if (btn.disabled) return;  // a verify is already in flight (auto-verify + click)
+    const otpErr = document.getElementById('otp-error');
+    const email  = document.getElementById('display-email').textContent.trim();
+    const code   = collectCode();
+
+    otpErr.classList.add('hidden');
+    if (code.length !== 6) {
+      otpErr.textContent = 'Enter all 6 digits.';
+      otpErr.classList.remove('hidden');
+      return;
+    }
+
+    const original = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Verifying...';
+    btn.disabled = true;
+
+    const { error } = await SS.Session.verify(email, code);
+    if (error) {
+      otpErr.textContent = error.message || "That code didn't match. Try again.";
+      otpErr.classList.remove('hidden');
+      btn.innerHTML = original;
+      btn.disabled = false;
+      return;
+    }
+    window.location.href = 'marketplace.html';
+  }
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

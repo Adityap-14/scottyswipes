@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>Post an Offer — ScottySwipes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  * { font-family:'Inter',sans-serif; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#F6F6F6; color:#1A1A1A; }
+
+  .offer-type-card { transition:all .18s; border:2px solid #E9E9E9; border-radius:16px; cursor:pointer; }
+  .offer-type-card:hover { border-color:#ABABAB; }
+  .offer-type-card.selected { border-color:#002975; background:#002975; color:#fff; }
+  .offer-type-card.selected .card-icon { color:#F1AB00; }
+  .offer-type-card.selected .check-icon { display:block; }
+  .check-icon { display:none; }
+
+  input, select, textarea { outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:#F1AB00 !important; box-shadow:0 0 0 3px rgba(241,171,0,.15); }
+
+  /* Payment method pills */
+  .pay-pill:has(input:checked) {
+    border-color: #002975;
+    background: #F0F4FF;
+  }
+  .pay-pill input:checked + div { color: #fff; }
+  .pay-pill:has(input[value="venmo"]:checked)   input + div { background: #3D95CE; }
+  .pay-pill:has(input[value="zelle"]:checked)   input + div { background: #6D1ED4; }
+  .pay-pill:has(input[value="cashapp"]:checked) input + div { background: #00C244; }
+
+  /* Kind toggle (Offer / Request) */
+  .kind-card { color: #6B6B6B; }
+  .kind-card.selected {
+    background: #fff;
+    color: #1A1A1A;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .kind-card.selected .material-symbols-outlined { color: #F1AB00; }
+
+  /* Offer type cards — left-aligned with descriptions */
+  .offer-type-card .check-icon { opacity: 0; transition: opacity .15s; }
+  .offer-type-card.selected .check-icon { opacity: 1; }
+
+  /* Menu picker — slots + chips */
+  .picker-slot { display: flex; flex-direction: column; gap: 4px; }
+  .picker-slot label {
+    font: 700 11px/14px 'Inter',sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+  }
+  .picker-slot select, .picker-slot input[type="text"] {
+    padding: 12px 14px;
+    border: 2px solid #E9E9E9;
+    border-radius: 14px;
+    background: #fff;
+    font: 500 14px/18px 'Inter',sans-serif;
+    color: #1A1A1A;
+    transition: border-color .15s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ABABAB' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 36px;
+  }
+  .picker-slot select:focus { border-color: #F1AB00; outline: none; }
+  .picker-slot select:invalid { color: #ABABAB; }
+  .picker-slot select option { color: #1A1A1A; }
+
+  /* Multi-select chips (toppings, hub items) */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-group .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 12px;
+    border: 1.5px solid #E9E9E9;
+    border-radius: 999px;
+    background: #fff;
+    font: 600 12px/14px 'Inter',sans-serif;
+    color: #1A1A1A;
+    cursor: pointer;
+    transition: all .12s;
+    user-select: none;
+  }
+  .chip-group .chip:hover { border-color: #6B6B6B; }
+  .chip-group .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip-group .chip:has(input:checked) {
+    background: #002975;
+    color: #fff;
+    border-color: #002975;
+  }
+
+  /* Variant cards (Noods regular vs açaí) */
+  .variant-card {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #E9E9E9;
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    font: 700 13px/16px 'Inter',sans-serif;
+    text-align: center;
+    transition: all .12s;
+  }
+  .variant-card.selected {
+    border-color: #002975;
+    background: #002975;
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-20">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 h-16 bg-[#002975] flex items-center justify-between px-4 md:px-12">
+  <a href="marketplace.html" class="flex items-center gap-2 select-none">
+    <svg viewBox="0 0 28 34" width="26" height="32" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="text-white font-bold text-lg tracking-tight" style="font-family:DM Sans, system-ui, sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+  </a>
+  <div class="flex items-center gap-2 text-white">
+    <a href="profile.html" aria-label="Profile" class="w-9 h-9 rounded-full bg-[#003DA5] flex items-center justify-center hover:bg-[#004db5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] focus-visible:outline-offset-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_circle</span>
+    </a>
+  </div>
+</header>
+
+<main class="pt-20 px-4 md:px-12 max-w-[1000px] mx-auto">
+  <div class="flex flex-col md:flex-row gap-4">
+
+    <!-- Sidebar tips (desktop only) -->
+    <div class="hidden md:flex flex-col w-72 flex-shrink-0 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm">
+        <h2 class="font-bold text-[#1A1A1A] mb-2" style="font-family:DM Sans, system-ui, sans-serif">Marketplace Tips</h2>
+        <p class="text-[#6B6B6B] text-sm leading-relaxed mb-3">Setting a fair price increases your chances of a quick sale. Popular spots like The HUB are great for fast meetups.</p>
+        <div class="flex items-center gap-1.5 text-orange-500 font-semibold text-sm">
+          <span class="material-symbols-outlined text-[16px]">timer</span>
+          Offers expire in 60 minutes
+        </div>
+      </div>
+      <div class="bg-[#002975] rounded-2xl p-5">
+        <h3 class="font-bold text-white mb-3" style="font-family:DM Sans, system-ui, sans-serif">Quick Tips</h3>
+        <ul class="space-y-2 text-sm">
+          <li class="flex gap-2 text-white/70">
+            <span class="material-symbols-outlined text-[#F1AB00] text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+            Be specific about your location
+          </li>
+          <li class="flex gap-2 text-white/70">
+            <span class="material-symbols-outlined text-[#F1AB00] text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+            Respond fast to claim requests
+          </li>
+          <li class="flex gap-2 text-white/70">
+            <span class="material-symbols-outlined text-[#F1AB00] text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+            Only swap on campus
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="flex-1 bg-white rounded-2xl shadow-sm overflow-hidden">
+      <!-- Form header with kind toggle -->
+      <div class="px-6 py-4 border-b border-[#E9E9E9] flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h1 id="form-title" class="font-bold text-xl text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif">New Offer</h1>
+          <p id="form-sub" class="text-[#6B6B6B] text-sm">Tell other Highlanders what you can spare.</p>
+        </div>
+        <a href="marketplace.html" class="w-9 h-9 rounded-full bg-[#F6F6F6] flex items-center justify-center text-[#6B6B6B] hover:bg-[#E9E9E9] transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </a>
+      </div>
+
+      <!-- Kind toggle: Offer vs Request -->
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-2 gap-2 bg-[#F6F6F6] rounded-2xl p-1.5">
+          <label class="kind-card relative flex items-center justify-center gap-2 py-3 rounded-xl cursor-pointer transition-all selected">
+            <input checked class="sr-only" name="kind" type="radio" value="offer"/>
+            <span class="material-symbols-outlined text-[20px]">redeem</span>
+            <span class="font-bold text-sm">I'm offering</span>
+          </label>
+          <label class="kind-card relative flex items-center justify-center gap-2 py-3 rounded-xl cursor-pointer transition-all">
+            <input class="sr-only" name="kind" type="radio" value="request"/>
+            <span class="material-symbols-outlined text-[20px]">pan_tool</span>
+            <span class="font-bold text-sm">I'm requesting</span>
+          </label>
+        </div>
+        <p id="kind-hint" class="text-xs text-[#6B6B6B] mt-2 leading-snug">
+          You have swipes / dining $ to spare. Someone else will pay you.
+        </p>
+      </div>
+
+      <form id="offer-form" class="p-6 space-y-6">
+
+        <!-- Offer type (3 categories) -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-3" id="type-label">What type?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="offer-type-card relative flex flex-col items-start p-4 gap-1.5 text-left" data-type="meal_swipe">
+              <input class="sr-only" name="offer_type" type="radio" value="meal_swipe"/>
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[26px]">🍱</span>
+                <div class="check-icon">
+                  <span class="material-symbols-outlined text-[#F1AB00] text-[16px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+                </div>
+              </div>
+              <span class="font-bold text-sm">Meal Swipe</span>
+              <span class="text-[11px] text-[#6B6B6B] leading-snug">To-go combo from Noods or Savor</span>
+            </label>
+            <label class="offer-type-card selected relative flex flex-col items-start p-4 gap-1.5 text-left" data-type="guest_swipe">
+              <input checked class="sr-only" name="offer_type" type="radio" value="guest_swipe"/>
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[26px]">🤝</span>
+                <div class="check-icon">
+                  <span class="material-symbols-outlined text-[#F1AB00] text-[16px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+                </div>
+              </div>
+              <span class="font-bold text-sm">Guest Swipe</span>
+              <span class="text-[11px] text-[#6B6B6B] leading-snug">Get into Glasgow, Lothian, or pick up to-go</span>
+            </label>
+            <label class="offer-type-card relative flex flex-col items-start p-4 gap-1.5 text-left" data-type="dining_dollars">
+              <input class="sr-only" name="offer_type" type="radio" value="dining_dollars"/>
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[26px]">💸</span>
+                <div class="check-icon">
+                  <span class="material-symbols-outlined text-[#F1AB00] text-[16px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+                </div>
+              </div>
+              <span class="font-bold text-sm">Dining $</span>
+              <span class="text-[11px] text-[#6B6B6B] leading-snug">Grab items at HUB, Scotty's, Barn, etc.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Venue — options change based on type -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2" for="venue">Venue</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-[20px]">storefront</span>
+            <select id="venue" required
+              class="w-full pl-11 pr-10 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white appearance-none">
+              <!-- populated dynamically based on type -->
+            </select>
+            <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] pointer-events-none text-[20px]">expand_more</span>
+          </div>
+          <p id="venue-hint" class="text-xs text-[#6B6B6B] mt-1.5">Pick where the swap happens.</p>
+        </div>
+
+        <!-- Menu picker (Savor / Noods / HUB / Barn) — swaps in when the venue has structured menu data -->
+        <div id="picker-wrap" class="hidden">
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-1" id="picker-label">Build the order</label>
+          <p class="text-xs text-[#6B6B6B] mb-3" id="picker-sub">Picked items come straight from today's menu.</p>
+          <div id="picker-content" class="space-y-3"></div>
+          <div id="order-summary" class="mt-3 bg-[#FFF8E1] border border-[#F1AB00]/30 rounded-xl p-3 text-sm text-[#1A1A1A] hidden">
+            <div class="font-bold text-[#B07800] text-[10px] uppercase tracking-widest mb-1">Order summary</div>
+            <div id="order-summary-text"></div>
+          </div>
+        </div>
+
+        <!-- Plain text value (shown when venue has no menu data) -->
+        <div id="value-wrap">
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2" for="value">What it's worth</label>
+          <input id="value" type="text" placeholder="e.g. Guest swipe into Glasgow" maxlength="60"
+            class="w-full px-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white"/>
+          <p id="value-hint" class="text-xs text-[#6B6B6B] mt-1.5">Describe what the buyer gets.</p>
+        </div>
+
+        <!-- Price -->
+        <div>
+          <label id="price-label" class="block font-bold text-[#1A1A1A] text-sm mb-2" for="price">Asking Price</label>
+          <div class="relative max-w-[200px]">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-[#6B6B6B]">$</span>
+            <input id="price" type="number" step="0.01" placeholder="7.00" required
+              class="w-full pl-8 pr-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white"/>
+          </div>
+          <p id="price-hint" class="text-xs text-[#6B6B6B] mt-1.5">Cash equivalent.</p>
+        </div>
+
+        <!-- Pickup window -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2" for="pickup">Pickup window</label>
+          <div class="grid grid-cols-2 gap-3">
+            <select id="pickup-when" class="w-full px-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white appearance-none">
+              <option value="now">Right now</option>
+              <option value="15min">In 15 minutes</option>
+              <option value="30min">In 30 minutes</option>
+              <option value="1hr">In an hour</option>
+              <option value="custom">Custom time</option>
+            </select>
+            <input id="pickup-time" type="time" class="w-full px-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white"/>
+          </div>
+          <p class="text-xs text-[#6B6B6B] mt-1.5">Let buyers know when to show up. Offers always auto-expire after 1 hour.</p>
+        </div>
+
+        <!-- Payment methods -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2">Accepted payment</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="payment-methods">
+            <label class="pay-pill flex items-center gap-2 px-3 py-2.5 border-2 border-[#E9E9E9] rounded-xl cursor-pointer hover:border-[#ABABAB] transition-colors">
+              <input type="checkbox" value="venmo" class="sr-only peer" checked>
+              <div class="peer-checked:bg-[#3D95CE] w-6 h-6 rounded-md bg-[#F6F6F6] flex items-center justify-center text-white font-bold text-xs">V</div>
+              <span class="text-sm font-bold text-[#1A1A1A]">Venmo</span>
+            </label>
+            <label class="pay-pill flex items-center gap-2 px-3 py-2.5 border-2 border-[#E9E9E9] rounded-xl cursor-pointer hover:border-[#ABABAB] transition-colors">
+              <input type="checkbox" value="zelle" class="sr-only peer">
+              <div class="peer-checked:bg-[#6D1ED4] w-6 h-6 rounded-md bg-[#F6F6F6] flex items-center justify-center text-white font-bold text-xs">Z</div>
+              <span class="text-sm font-bold text-[#1A1A1A]">Zelle</span>
+            </label>
+            <label class="pay-pill flex items-center gap-2 px-3 py-2.5 border-2 border-[#E9E9E9] rounded-xl cursor-pointer hover:border-[#ABABAB] transition-colors">
+              <input type="checkbox" value="cashapp" class="sr-only peer">
+              <div class="peer-checked:bg-[#00C244] w-6 h-6 rounded-md bg-[#F6F6F6] flex items-center justify-center text-white font-bold text-xs">$</div>
+              <span class="text-sm font-bold text-[#1A1A1A]">Cash App</span>
+            </label>
+            <label class="pay-pill flex items-center gap-2 px-3 py-2.5 border-2 border-[#E9E9E9] rounded-xl cursor-pointer hover:border-[#ABABAB] transition-colors">
+              <input type="checkbox" value="cash" class="sr-only peer">
+              <span class="material-symbols-outlined text-[20px] text-[#2D8A4E]">payments</span>
+              <span class="text-sm font-bold text-[#1A1A1A]">Cash</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Description / notes -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2" for="notes">Notes <span class="text-[#6B6B6B] font-normal">(optional)</span></label>
+          <textarea id="notes" rows="3" maxlength="280" placeholder="e.g. Picking up a Savor combo to-go — text me when you're 5 min out."
+            class="w-full px-4 py-3 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white resize-none"></textarea>
+          <p class="text-xs text-[#6B6B6B] mt-1.5"><span id="notes-count">0</span>/280 characters</p>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <label class="block font-bold text-[#1A1A1A] text-sm mb-2" for="contact">Contact Handle</label>
+          <input id="contact" type="text" placeholder="@yourhandle (Instagram / iMessage / Discord)" required
+            class="w-full px-4 py-3.5 border-2 border-[#E9E9E9] rounded-2xl font-medium text-[#1A1A1A] transition-colors bg-white"/>
+          <p class="text-xs text-[#6B6B6B] mt-1.5">Revealed only after someone claims your offer.</p>
+        </div>
+
+        <!-- Disclaimer + submit -->
+        <div class="space-y-3 pt-2">
+          <div class="flex items-start gap-3 p-4 bg-orange-50 rounded-2xl border border-orange-100">
+            <span class="material-symbols-outlined text-orange-500 text-[20px] flex-shrink-0">info</span>
+            <p class="text-sm text-[#6B6B6B]">
+              <span class="font-bold text-orange-600">Note:</span> Posts expire automatically in 1 hour to keep offers fresh. You can always repost if no one claims.
+            </p>
+          </div>
+          <button type="submit"
+            class="w-full bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold py-4 rounded-2xl transition-colors flex items-center justify-center gap-2 text-base">
+            <span class="material-symbols-outlined">bolt</span>
+            Post Offer Now
+          </button>
+          <a href="marketplace.html" class="block text-center w-full text-[#6B6B6B] hover:text-[#1A1A1A] font-semibold py-2 text-sm transition-colors">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- Bottom nav (canonical) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-[#E9E9E9] h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')   ? 'menus'
+              : path.includes('tracker.html')  ? 'tracker'
+              : path.includes('profile.html')  ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-[#6B6B6B]', 'hover:text-[#1A1A1A]');
+    link.classList.add('text-[#F1AB00]');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<script src="data/menus-data.js" onerror=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+  const { Session, Offers } = window.ScottySwipes;
+  Session.requireOrRedirect();  // bounce logged-out users (RLS blocks posting anyway)
+
+  // Which venues each type can legitimately operate at — drives the dropdown.
+  const VENUES_BY_TYPE = {
+    meal_swipe: [
+      { v: 'savor',   label: 'Savor (to-go combo)' },
+      { v: 'noods',   label: 'Noods: The Noodle Bar (to-go)' },
+    ],
+    guest_swipe: [
+      { v: 'glasgow', label: 'Glasgow Dining (dine-in)' },
+      { v: 'lothian', label: 'Lothian Dining (dine-in)' },
+      { v: 'savor',   label: 'Savor (to-go pickup)' },
+      { v: 'noods',   label: 'Noods (to-go pickup)' },
+    ],
+    dining_dollars: [
+      { v: 'hub',     label: 'HUB Plaza (Panda, Habit, Halal Shack, etc.)' },
+      { v: 'scottys', label: "Scotty's Grill / Market" },
+      { v: 'barn',    label: 'The Barn' },
+      { v: 'emerbees',label: "Emerbee's Café" },
+      { v: 'market',  label: 'Glen Mor / North District Market' },
+      { v: 'anywhere',label: 'Anywhere dining $ is accepted' },
+    ],
+  };
+  const VENUE_LABELS = Object.fromEntries(
+    Object.values(VENUES_BY_TYPE).flat().map(v => [v.v, v.label.split(' (')[0]])
+  );
+
+  function selectedKind()  { return document.querySelector('input[name="kind"]:checked')?.value || 'offer'; }
+  function selectedType()  { return document.querySelector('input[name="offer_type"]:checked')?.value || 'guest_swipe'; }
+
+  // ----- Menu picker -------------------------------------------------------
+  // Pulls real items from window.MENU_DATA for Savor / Noods / HUB / Barn.
+  // Returns an `order` array on submit; falls back to the plain text input
+  // for venues without a structured menu (glasgow, lothian, scottys, etc.).
+  const PICKER_VENUES = new Set(['savor', 'noods', 'hub', 'barn']);
+  const NOODS_DRINKS  = ['Boba Milk Tea', 'Thai Iced Tea', 'Sparkling Water', 'Iced Lemonade'];
+
+  let currentOrder = [];   // [{ slot, name, kcal? }]
+  let pickerActive = false;
+
+  function escapeHtml(s) {
+    return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function locFromMenu(venueId) {
+    return window.MENU_DATA?.locations?.find(l => l.id === venueId) || null;
+  }
+  // Aggregate items across today + any future days the scraper has cached, so
+  // venues that are closed today still show their typical menu in the picker.
+  // Deduped by name; keeps the first occurrence's macros.
+  function allKnownItems(loc) {
+    if (!loc) return [];
+    const seen = new Map();
+    const eat = (arr) => {
+      for (const it of (arr || [])) {
+        const key = (it.name || '').toLowerCase().trim();
+        if (key && !seen.has(key)) seen.set(key, it);
+      }
+    };
+    eat(loc.items);
+    for (const day of Object.values(loc.menus_by_date || {})) eat(day.items);
+    return [...seen.values()];
+  }
+  function itemsByStation(loc) {
+    const out = {};
+    for (const it of allKnownItems(loc)) {
+      const s = it.station || 'Other';
+      (out[s] = out[s] || []).push(it);
+    }
+    return out;
+  }
+  function optHtml(items) {
+    return items.map(i => {
+      const cal = i.kcal != null ? ` · ${i.kcal} cal` : '';
+      return `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}${cal}</option>`;
+    }).join('');
+  }
+
+  function refreshPicker() {
+    const venue = document.getElementById('venue').value;
+    const valueWrap   = document.getElementById('value-wrap');
+    const pickerWrap  = document.getElementById('picker-wrap');
+    const content     = document.getElementById('picker-content');
+    pickerActive = false;
+    currentOrder = [];
+
+    if (!venue || !PICKER_VENUES.has(venue) || !window.MENU_DATA) {
+      valueWrap.classList.remove('hidden');
+      pickerWrap.classList.add('hidden');
+      return;
+    }
+    const loc = locFromMenu(venue);
+    if (!loc || allKnownItems(loc).length === 0) {
+      valueWrap.classList.remove('hidden');
+      pickerWrap.classList.add('hidden');
+      return;
+    }
+
+    valueWrap.classList.add('hidden');
+    pickerWrap.classList.remove('hidden');
+    pickerActive = true;
+
+    if (venue === 'savor') renderSavorPicker(loc);
+    else if (venue === 'noods') renderNoodsPicker(loc);
+    else if (venue === 'hub')   renderHubPicker(loc);
+    else if (venue === 'barn')  renderBarnPicker(loc);
+
+    updateOrderSummary();
+  }
+
+  function renderSavorPicker(loc) {
+    document.getElementById('picker-label').textContent = 'Build your Savor combo';
+    document.getElementById('picker-sub').textContent   = '1 protein · 1 sauce · 2 sides · optional toppings.';
+    const by = itemsByStation(loc);
+    const slots = [
+      { id: 'protein', label: 'Protein',  pool: by['Proteins']    || [] },
+      { id: 'sauce',   label: 'Sauce',    pool: by['Sauces']      || [] },
+      { id: 'side1',   label: 'Side 1',   pool: by['Sides']       || [] },
+      { id: 'side2',   label: 'Side 2',   pool: by['Sides']       || [] },
+    ];
+    let html = slots.map(s => `
+      <div class="picker-slot">
+        <label>${s.label}</label>
+        <select data-slot="${s.id}" data-required="true" required>
+          <option value="">Pick a ${s.label.toLowerCase()}…</option>
+          ${optHtml(s.pool)}
+        </select>
+      </div>`).join('');
+    const toppings = by['Toppings'] || [];
+    if (toppings.length) {
+      html += `
+        <div class="picker-slot">
+          <label>Toppings <span class="text-[#6B6B6B] text-[10px] font-normal normal-case tracking-normal">(optional)</span></label>
+          <div class="chip-group" data-multi="toppings">
+            ${toppings.map(t => `<label class="chip"><input type="checkbox" value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</label>`).join('')}
+          </div>
+        </div>`;
+    }
+    document.getElementById('picker-content').innerHTML = html;
+    bindPickerEvents();
+  }
+
+  function renderNoodsPicker(loc) {
+    document.getElementById('picker-label').textContent = 'Build your Noods combo';
+    document.getElementById('picker-sub').textContent   = '1 bowl · 1 side · 1 drink. Switch to açaí for the fruit version.';
+    const items = allKnownItems(loc);
+    const isAcai = (i) => /a[çc]a[íi]/i.test(i.name);
+    const isBowl = (i) => /bowl|noodle|ramen|udon|jajang/i.test(i.name) || /entree/i.test(i.station||'');
+    const noodleBowls = items.filter(i => isBowl(i) && !isAcai(i));
+    const acaiBowls   = items.filter(isAcai);
+    const sides       = items.filter(i => /side/i.test(i.station || ''));
+
+    document.getElementById('picker-content').innerHTML = `
+      <div class="flex gap-2">
+        <label class="variant-card selected" data-variant="regular">
+          <input type="radio" name="noods-variant" value="regular" checked class="sr-only">
+          🍜 Regular bowl
+        </label>
+        <label class="variant-card" data-variant="acai">
+          <input type="radio" name="noods-variant" value="acai" class="sr-only">
+          🍓 Açaí bowl
+        </label>
+      </div>
+      <div id="noods-slots" class="space-y-3 mt-3"></div>
+    `;
+
+    function renderSlots(variant) {
+      const bowls = variant === 'acai' ? acaiBowls : noodleBowls;
+      const label = variant === 'acai' ? 'Açaí bowl' : 'Noodle bowl';
+      const drinks = NOODS_DRINKS.map(n => ({ name: n }));
+      document.getElementById('noods-slots').innerHTML = `
+        <div class="picker-slot">
+          <label>${label}</label>
+          <select data-slot="bowl" data-required="true" required>
+            <option value="">Pick a ${label.toLowerCase()}…</option>
+            ${optHtml(bowls)}
+          </select>
+          ${bowls.length === 0 ? `<p class="text-xs text-[#6B6B6B] mt-1">No ${label.toLowerCase()}s on today's menu — pick another day or switch variant.</p>` : ''}
+        </div>
+        <div class="picker-slot">
+          <label>Side</label>
+          <select data-slot="side" data-required="true" required>
+            <option value="">Pick a side…</option>
+            ${optHtml(sides)}
+          </select>
+        </div>
+        <div class="picker-slot">
+          <label>Drink</label>
+          <select data-slot="drink" data-required="true" required>
+            <option value="">Pick a drink…</option>
+            ${optHtml(drinks)}
+          </select>
+        </div>
+      `;
+      bindPickerEvents();
+    }
+    renderSlots('regular');
+
+    document.querySelectorAll('#picker-content [data-variant]').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('#picker-content [data-variant]').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        card.querySelector('input').checked = true;
+        renderSlots(card.dataset.variant);
+        updateOrderSummary();
+      });
+    });
+  }
+
+  function renderHubPicker(loc) {
+    document.getElementById('picker-label').textContent = 'Pick what you want from HUB Plaza';
+    document.getElementById('picker-sub').textContent   = 'Choose a vendor, then up to 5 items.';
+    const by = itemsByStation(loc);  // station = vendor (Panda Express, Habit, etc.)
+    const vendors = Object.keys(by).sort();
+
+    document.getElementById('picker-content').innerHTML = `
+      <div class="picker-slot">
+        <label>Vendor</label>
+        <select id="hub-vendor" data-slot="vendor" required>
+          <option value="">Pick a vendor…</option>
+          ${vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}
+        </select>
+      </div>
+      <div id="hub-items-wrap" class="picker-slot" hidden>
+        <label>Items <span class="text-[#6B6B6B] text-[10px] font-normal normal-case tracking-normal">(tap to select)</span></label>
+        <div id="hub-item-chips" class="chip-group" data-multi="hub-items"></div>
+      </div>
+    `;
+
+    const select = document.getElementById('hub-vendor');
+    select.addEventListener('change', () => {
+      const v = select.value;
+      const wrap = document.getElementById('hub-items-wrap');
+      const chips = document.getElementById('hub-item-chips');
+      if (!v) { wrap.hidden = true; updateOrderSummary(); return; }
+      wrap.hidden = false;
+      const items = by[v] || [];
+      chips.innerHTML = items.map(i => `
+        <label class="chip">
+          <input type="checkbox" value="${escapeHtml(i.name)}">
+          ${escapeHtml(i.name)}${i.kcal != null ? ` <span style="opacity:.7">· ${i.kcal} cal</span>` : ''}
+        </label>`).join('');
+      bindPickerEvents();
+    });
+  }
+
+  function renderBarnPicker(loc) {
+    document.getElementById('picker-label').textContent = 'Pick from The Barn';
+    document.getElementById('picker-sub').textContent   = 'Choose up to 3 items.';
+    const items = allKnownItems(loc);
+    document.getElementById('picker-content').innerHTML = `
+      <div class="picker-slot">
+        <label>Items</label>
+        <div class="chip-group" data-multi="barn-items">
+          ${items.map(i => `<label class="chip">
+            <input type="checkbox" value="${escapeHtml(i.name)}">
+            ${escapeHtml(i.name)}${i.kcal != null ? ` <span style="opacity:.7">· ${i.kcal} cal</span>` : ''}
+          </label>`).join('')}
+        </div>
+      </div>
+    `;
+    bindPickerEvents();
+  }
+
+  // Re-binds change listeners on every render — rebuilt nodes lose handlers
+  function bindPickerEvents() {
+    document.querySelectorAll('#picker-content select').forEach(sel => {
+      sel.addEventListener('change', updateOrderSummary);
+    });
+    document.querySelectorAll('#picker-content input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        // Cap multi-select chip groups at 5 picks for HUB / 4 for Barn / 6 for toppings
+        const group = cb.closest('.chip-group');
+        if (group) {
+          const max = { 'toppings': 6, 'hub-items': 5, 'barn-items': 3 }[group.dataset.multi] || 99;
+          const checked = group.querySelectorAll('input:checked').length;
+          if (checked > max) cb.checked = false;
+        }
+        updateOrderSummary();
+      });
+    });
+  }
+
+  function collectOrder() {
+    const order = [];
+    document.querySelectorAll('#picker-content select[data-slot]').forEach(sel => {
+      // Skip the HUB "vendor" picker — it's a category selector, not a menu item.
+      // Counting it as an order item bloats "N items" labels and dumps the
+      // vendor name into the meetup item list.
+      if (sel.dataset.slot === 'vendor') return;
+      if (sel.value) order.push({ slot: sel.dataset.slot, name: sel.value });
+    });
+    document.querySelectorAll('#picker-content .chip-group[data-multi]').forEach(group => {
+      const slot = group.dataset.multi;
+      group.querySelectorAll('input:checked').forEach(cb => {
+        order.push({ slot, name: cb.value });
+      });
+    });
+    return order;
+  }
+
+  function updateOrderSummary() {
+    currentOrder = collectOrder();
+    const summary = document.getElementById('order-summary');
+    const text = document.getElementById('order-summary-text');
+    if (currentOrder.length === 0) { summary.classList.add('hidden'); return; }
+    summary.classList.remove('hidden');
+    text.textContent = currentOrder.map(o => o.name).join('  ·  ');
+  }
+
+  // Repopulate venue dropdown based on type, then refresh the menu picker
+  function refreshVenues() {
+    const sel = document.getElementById('venue');
+    const opts = VENUES_BY_TYPE[selectedType()] || [];
+    sel.innerHTML = `<option disabled selected value="">Pick a venue</option>` +
+      opts.map(o => `<option value="${o.v}">${o.label}</option>`).join('');
+    refreshPicker();
+  }
+
+  // Swap copy + placeholders for offer vs request, and per-type defaults
+  function refreshKindCopy() {
+    const kind = selectedKind();
+    const type = selectedType();
+    const isOffer = kind === 'offer';
+    document.getElementById('form-title').textContent = isOffer ? 'New Offer' : 'New Request';
+    document.getElementById('form-sub').textContent   = isOffer
+      ? 'Tell other Highlanders what you can spare.'
+      : 'Ask another Highlander to swipe / grab food for you.';
+    document.getElementById('kind-hint').textContent  = isOffer
+      ? 'You have swipes / dining $ to spare. Someone else will pay you.'
+      : 'You need food. Someone with swipes / dining $ will get it for you and you pay them.';
+    document.getElementById('type-label').textContent = isOffer ? 'What are you offering?' : 'What are you asking for?';
+
+    // Value/price labels + placeholders by type
+    const valueLabel = document.querySelector('label[for="value"]');
+    const valueInput = document.getElementById('value');
+    const valueHint  = document.getElementById('value-hint');
+    const priceLabel = document.getElementById('price-label');
+    const priceHint  = document.getElementById('price-hint');
+
+    const config = {
+      meal_swipe: {
+        valLabel: isOffer ? "What you'll provide" : "What you need",
+        valPh:    'e.g. Savor combo to-go',
+        valHint:  isOffer ? 'You swipe in, hand the to-go box over.' : 'They swipe in and hand you the to-go box.',
+        priceLabel: isOffer ? 'Cash you want' : "Cash you'll pay",
+        pricePh:  '7.00',
+        priceHint: 'Typical: $6–9 per meal swipe combo.',
+      },
+      guest_swipe: {
+        valLabel: isOffer ? "What you'll provide" : "What you need",
+        valPh:    'e.g. Guest swipe into Glasgow',
+        valHint:  isOffer ? 'You swipe them in or pick up to-go for them.' : 'They swipe you in or pick up to-go for you.',
+        priceLabel: isOffer ? 'Cash you want' : "Cash you'll pay",
+        pricePh:  '8.00',
+        priceHint: 'Guest swipe cost ≈ $7–12.',
+      },
+      dining_dollars: {
+        valLabel: isOffer ? "What you'll buy them" : "What you want",
+        valPh:    "e.g. $20 of HUB food",
+        valHint:  isOffer ? "You spend your dining $, they pay you cash." : "They spend their dining $, you pay them cash.",
+        priceLabel: isOffer ? 'Cash you want' : "Cash you'll pay",
+        pricePh:  '10.00',
+        priceHint: 'Common discount: 40–60% of face value.',
+      },
+    }[type];
+    valueLabel.textContent = config.valLabel;
+    valueInput.placeholder = config.valPh;
+    valueHint.textContent  = config.valHint;
+    priceLabel.textContent = config.priceLabel;
+    document.getElementById('price').placeholder = config.pricePh;
+    priceHint.textContent  = config.priceHint;
+    document.getElementById('venue-hint').textContent = (isOffer ? 'Where you can deliver from.' : 'Where you want food from.');
+
+    // Submit button text
+    const btn = document.querySelector('#offer-form button[type="submit"] span:last-child') || document.querySelector('#offer-form button[type="submit"]');
+    const submitBtn = document.querySelector('#offer-form button[type="submit"]');
+    if (submitBtn) submitBtn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Post ${isOffer ? 'Offer' : 'Request'} Now`;
+  }
+
+  // Wire kind toggle (Offer / Request)
+  document.querySelectorAll('.kind-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.kind-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      card.querySelector('input').checked = true;
+      refreshKindCopy();
+    });
+  });
+
+  // Wire type cards
+  document.querySelectorAll('.offer-type-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.offer-type-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      card.querySelector('input').checked = true;
+      refreshVenues();
+      refreshKindCopy();
+    });
+  });
+
+  // Wire venue change → refresh picker
+  document.getElementById('venue').addEventListener('change', refreshPicker);
+
+  // Initial population
+  refreshVenues();
+  refreshKindCopy();
+  refreshPicker();
+
+  // Live char counter on the notes field
+  document.getElementById('notes').addEventListener('input', (e) => {
+    document.getElementById('notes-count').textContent = e.target.value.length;
+  });
+  // Only enable the time picker when "Custom time" is selected
+  const pickupTime = document.getElementById('pickup-time');
+  pickupTime.disabled = true;
+  document.getElementById('pickup-when').addEventListener('change', (e) => {
+    pickupTime.disabled = e.target.value !== 'custom';
+    if (e.target.value === 'custom') pickupTime.focus();
+  });
+
+  // Same fallback ladder as profile.html: saved name -> email local part
+  // (digits stripped) -> generic placeholder.
+  function savedName() {
+    try { return JSON.parse(localStorage.getItem('ss.profile') || 'null')?.name || null; }
+    catch { return null; }
+  }
+  function localPart(email) {
+    return (email || '').split('@')[0].replace(/\d+$/, '').replace(/[._-]+/g, ' ').trim();
+  }
+  function initialsFromEmail(email) {
+    const name = savedName();
+    if (name) {
+      const parts = name.trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'ME';
+    }
+    if (!email) return 'ME';
+    const parts = localPart(email).split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'ME';
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'ME';
+  }
+  function displayNameFromEmail(email) {
+    const name = savedName();
+    if (name) return name + ' (you)';
+    if (!email) return 'You';
+    const first = localPart(email).split(/\s+/)[0];
+    return first ? first[0].toUpperCase() + first.slice(1) + ' (you)' : 'You';
+  }
+
+  document.getElementById('offer-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Posting...';
+
+    const kind     = selectedKind();
+    const type     = selectedType();
+    const venueKey = document.getElementById('venue').value || 'campus';
+    const price    = parseFloat(document.getElementById('price').value) || 0;
+    const contact  = document.getElementById('contact').value.trim() || '(no contact)';
+    const notes    = document.getElementById('notes').value.trim();
+    const email    = await Session.email();
+
+    // If the picker is active, build the value string from selected items;
+    // otherwise use the free-text input.
+    let valueDesc;
+    let order = null;
+    if (pickerActive) {
+      order = collectOrder();
+      if (order.length === 0) {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined">bolt</span> Post ' + (kind === 'offer' ? 'Offer' : 'Request') + ' Now';
+        alert('Pick at least one item from the menu.');
+        return;
+      }
+      // Short label for the card — full list is in `order`
+      const venueName = VENUE_LABELS[venueKey] || 'Combo';
+      valueDesc = `${venueName} · ${order.length} item${order.length === 1 ? '' : 's'}`;
+    } else {
+      valueDesc = document.getElementById('value').value.trim() || 'Swap';
+    }
+
+    // Pickup window
+    const pickupWhen = document.getElementById('pickup-when').value;
+    const customTime = document.getElementById('pickup-time').value;
+    const pickupLabel = pickupWhen === 'custom' && customTime
+      ? `at ${customTime}`
+      : pickupWhen === 'now' ? 'right now'
+      : pickupWhen === '15min' ? 'in 15 minutes'
+      : pickupWhen === '30min' ? 'in 30 minutes'
+      : pickupWhen === '1hr' ? 'in an hour'
+      : 'flexible';
+
+    // Payment methods (at least one)
+    const payments = Array.from(document.querySelectorAll('#payment-methods input:checked')).map(i => i.value);
+    if (payments.length === 0) payments.push('venmo');
+
+    const paymentTagMap = { venmo:'Venmo', zelle:'Zelle', cashapp:'Cash App', cash:'Cash' };
+    const tags = [kind === 'request' ? 'Asking' : 'Just Posted'];
+    payments.slice(0,2).forEach(p => tags.push(paymentTagMap[p] || p));
+    if (pickupWhen !== 'flexible' && pickupWhen !== 'now') tags.push(pickupLabel);
+
+    try {
+      await Offers.add({
+        kind,                                           // 'offer' | 'request'
+        type,                                           // 'meal_swipe' | 'guest_swipe' | 'dining_dollars'
+        venue: venueKey,
+        user:     displayNameFromEmail(email),
+        initials: initialsFromEmail(email),
+        location: VENUE_LABELS[venueKey] || 'Campus',
+        value:    valueDesc,
+        order,                                          // structured menu picks, when present
+        price:    `$${price.toFixed(2)} Cash`,
+        tags,
+        notes,
+        payments,
+        pickup: pickupLabel,
+        contact,
+      });
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Post ${kind === 'offer' ? 'Offer' : 'Request'} Now`;
+      alert('Could not post: ' + (err.message || 'please try again'));
+      return;
+    }
+
+    btn.classList.replace('bg-[#F1AB00]','bg-[#002975]');
+    btn.innerHTML = `<span class="material-symbols-outlined">check_circle</span> ${kind === 'offer' ? 'Offer' : 'Request'} Posted!`;
+    setTimeout(() => { window.location.href = 'marketplace.html'; }, 700);
+  });
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

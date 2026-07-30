@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FAQ — ScottySwipes</title>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  body { font-family:'Inter',sans-serif; background:#F6F6F6; color:#1A1A1A; }
+  .font-display { font-family:'DM Sans',system-ui,sans-serif; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  details { background:#fff; border:1px solid #E9E9E9; border-radius:16px; }
+  details + details { margin-top:10px; }
+  details[open] { border-color:rgba(241,171,0,.5); }
+  summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; font-weight:700; font-size:15px; }
+  summary::-webkit-details-marker { display:none; }
+  summary .material-symbols-outlined { transition:transform .2s; color:#6B6B6B; }
+  details[open] summary .material-symbols-outlined { transform:rotate(180deg); color:#B07800; }
+  .answer { padding:0 20px 18px; color:#595959; font-size:14px; line-height:1.65; }
+  .answer a { text-decoration:underline; }
+  @media (prefers-reduced-motion: reduce) { summary .material-symbols-outlined { transition:none; } }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="bg-[#002975]">
+  <div class="max-w-[760px] mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2 select-none">
+      <svg viewBox="0 0 28 34" width="24" height="29" aria-hidden="true"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+      <span class="text-white font-bold text-lg tracking-tight font-display">Scotty<span style="color:#F1AB00">Swipes</span></span>
+    </a>
+    <a href="marketplace.html" class="text-white/80 hover:text-white text-sm font-bold">Open app →</a>
+  </div>
+</header>
+
+<main class="max-w-[760px] mx-auto px-6 py-10 md:py-14">
+  <h1 class="font-display font-bold text-3xl text-[#002975] mb-2">Frequently asked questions</h1>
+  <p class="text-[#595959] text-sm mb-8">Everything people usually want to know before signing in.</p>
+
+  <details open>
+    <summary>Is this an official UCR app? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">No. ScottySwipes is an independent student project. It is not affiliated with, endorsed by, or
+    sponsored by UC Riverside or UCR Dining Services. Menu data comes from UCR's public FoodPro nutrition pages.</div>
+  </details>
+
+  <details>
+    <summary>Who can use it? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Anyone with an <strong>@ucr.edu</strong> email. Sign-in is a one-time code sent to your email —
+    there's no password to create or remember.</div>
+  </details>
+
+  <details>
+    <summary>Can I get in trouble for trading swipes? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Honest answer: maybe. Your UCR Housing &amp; Dining contract may restrict transferring meal plan
+    benefits, and other universities have shut down similar exchanges. ScottySwipes is a bulletin board — it is not a
+    party to any exchange, and you're responsible for following your own contract. The menus and tracker involve no
+    trading at all, so they carry none of this risk. Read the <a href="terms.html">Terms</a> for the full picture.</div>
+  </details>
+
+  <details>
+    <summary>How does payment work? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Directly between students — Venmo, Zelle, Cash App, or cash, whatever the poster accepts.
+    ScottySwipes never touches money, takes no cut, and never will. Golden rule: <strong>never send money before you
+    meet in person.</strong> Anyone asking you to "Venmo first" is a scam — walk away and don't engage.</div>
+  </details>
+
+  <details>
+    <summary>Where do the menus and nutrition numbers come from? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">From UCR's public FoodPro system — the same data behind the official dining site. FoodPro
+    entries are typed by humans and occasionally contain errors (a whole tray's calories filed under "1 piece").
+    We flag values that look implausible instead of showing them as fact.</div>
+  </details>
+
+  <details>
+    <summary>What's the health score? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">A 1–99 rating computed from an item's protein density, fiber, sodium, sugar, saturated fat,
+    and calories — weighted by the goal you pick (cut, maintain, or bulk). It's a quick comparative signal, not
+    medical advice.</div>
+  </details>
+
+  <details>
+    <summary>Why do offers expire after 60 minutes? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Swipe offers are only useful while the poster is actually near a dining hall. A short fuse
+    keeps the board live and real — no ghost posts from last Tuesday.</div>
+  </details>
+
+  <details>
+    <summary>What data do you keep about me? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Your email, the offers you post, the meals you log, and your favorites/goals — that's it.
+    No ad trackers, no selling data, and everything is protected by per-user access rules. Details in the
+    <a href="privacy.html">Privacy Policy</a>.</div>
+  </details>
+
+  <details>
+    <summary>Is it really free? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Yes, and it will stay free for students. If the project ever needs to cover costs, it'll be
+    through clearly-labeled local sponsors — never by charging students or taking a cut of exchanges.</div>
+  </details>
+
+  <details>
+    <summary>I'm struggling to afford food. What should I do? <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
+    <div class="answer">Please use the real support systems first — they're free, fast, and confidential:
+    <a href="https://basicneeds.ucr.edu" target="_blank" rel="noopener">UCR Basic Needs</a> and
+    <a href="https://basicneeds.ucr.edu/rpantry" target="_blank" rel="noopener">R'Pantry</a>. You can also apply for
+    CalFresh. The request board here is a community supplement, not a safety net.</div>
+  </details>
+
+  <div class="mt-10 text-center">
+    <a href="marketplace.html" class="inline-flex items-center gap-2 bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold text-sm px-8 py-3.5 rounded-full transition-colors">
+      Get started <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+    </a>
+  </div>
+</main>
+
+<footer class="max-w-[760px] mx-auto px-6 pb-10 text-center text-xs text-[#6B6B6B]">
+  <a href="index.html" class="underline hover:text-[#1A1A1A]">Home</a> ·
+  <a href="terms.html" class="underline hover:text-[#1A1A1A]">Terms</a> ·
+  <a href="privacy.html" class="underline hover:text-[#1A1A1A]">Privacy</a>
+  <p class="mt-2">© 2026 ScottySwipes · Not affiliated with UC Riverside</p>
+</footer>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

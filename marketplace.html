@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>ScottySwipes — Meal Match</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          "ub-black":    "#002975",
+          "ub-dark":     "#001a4d",
+          "ub-green":    "#F1AB00",
+          "ub-green-dk": "#CC9100",
+          "ub-green-lt": "#FFF3CC",
+          "ub-surface":  "#F6F6F6",
+          "ub-border":   "#E9E9E9",
+          "ub-gray":     "#6B6B6B",
+          "ub-tag":      "#F0F0F0",
+          /* kept for JS compat */
+          "error":              "#ba1a1a",
+          "error-container":    "#ffdad6",
+          "on-error-container": "#93000a",
+          "tertiary-fixed":     "#dae2ff",
+          "on-tertiary-fixed":  "#001849",
+          "secondary-fixed":    "#ffdeaa",
+          "on-secondary-fixed": "#271900",
+          "dietary-green":      "#2D8A4E",
+        },
+        fontFamily: { display: ["DM Sans"], body: ["Inter"] },
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#F6F6F6; }
+
+  .ub-pill { transition:all .15s; border-radius:999px; font-weight:700; font-size:12px; padding:7px 12px; white-space:nowrap; }
+  @media (min-width: 420px) { .ub-pill { font-size:13px; padding:8px 16px; } }
+  .ub-pill.active { background:#1A1A1A; color:#fff; }
+  .ub-pill:not(.active) { background:#F0F0F0; color:#1A1A1A; }
+  .ub-pill:not(.active):hover { background:#E0E0E0; }
+
+  .card-img-dining { background:linear-gradient(135deg,#3D2800 0%,#CC9100 100%); }
+  .card-img-meal   { background:linear-gradient(135deg,#001440 0%,#003DA5 100%); }
+  .card-img-guest  { background:linear-gradient(135deg,#00174B 0%,#002975 100%); }
+  .card-img-other  { background:linear-gradient(135deg,#141414 0%,#525252 100%); }
+
+  .offer-card { border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.06); transition:transform .2s,box-shadow .2s; position:relative; }
+  .offer-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.10); }
+
+  /* Offer / Request kind tabs */
+  .kind-tab { color:#6B6B6B; }
+  .kind-tab.active { background:#1A1A1A; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .kind-tab.active .kind-count { background:rgba(255,255,255,.18); color:#fff; opacity:1; padding:1px 7px; border-radius:999px; }
+  .kind-tab:not(.active):hover { background:#F0F0F0; color:#1A1A1A; }
+
+  /* Card type-stripe colors */
+  .stripe-meal_swipe     { background:linear-gradient(90deg, #FF6B35 0%, #C8102E 100%); }
+  .stripe-guest_swipe    { background:linear-gradient(90deg, #2D6BB5 0%, #002975 100%); }
+  .stripe-dining_dollars { background:linear-gradient(90deg, #F1AB00 0%, #CC9100 100%); }
+
+  /* Big "deal" block — the visual anchor of the card */
+  .deal-block {
+    background: linear-gradient(135deg, #FAFAFA 0%, #F0F0F0 100%);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .deal-value, .deal-price {
+    font: 800 22px/26px 'DM Sans', sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .deal-value  { color: #1A1A1A; }
+  .deal-price  { color: #2D8A4E; }
+  .deal-arrow  { color: #ABABAB; }
+  .deal-label  { font: 700 9px/12px 'Inter', sans-serif; letter-spacing: 0.10em; text-transform: uppercase; color: #6B6B6B; margin-bottom: 4px; }
+
+  /* Kind tag on top of card */
+  .kind-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font: 700 10px/12px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .kind-tag.offer   { background: rgba(45,138,78,.12); color: #2D8A4E; }
+  .kind-tag.request { background: rgba(241,171,0,.18); color: #B07800; }
+
+  /* Order list inside the deal block */
+  .order-list {
+    display: flex; flex-direction: column; gap: 3px;
+    font: 600 13px/17px 'Inter', sans-serif;
+    color: #1A1A1A;
+  }
+  .order-list .order-row { display: flex; align-items: center; gap: 6px; }
+  .order-list .order-row::before {
+    content: ""; flex-shrink: 0;
+    width: 4px; height: 4px; border-radius: 999px;
+    background: #F1AB00;
+  }
+  .order-list .order-more {
+    font: 600 11px/14px 'Inter', sans-serif;
+    color: #6B6B6B;
+    padding-left: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-20">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 h-16 bg-ub-black flex items-center justify-between px-4 md:px-12">
+  <a href="marketplace.html" class="flex items-center gap-2 select-none">
+    <svg viewBox="0 0 28 34" width="26" height="32" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="text-white font-bold text-lg tracking-tight font-display">Scotty<span class="text-ub-green">Swipes</span></span>
+  </a>
+  <div class="flex items-center gap-3">
+    <a href="post-offer.html" class="hidden md:flex items-center gap-1.5 bg-ub-green hover:bg-ub-green-dk focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 text-ub-black px-5 py-2 rounded-full font-bold text-sm transition-colors">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Post Offer
+    </a>
+    <div class="flex items-center gap-1 text-white/60 text-sm">
+      <span class="material-symbols-outlined text-[15px] text-ub-green" aria-hidden="true">location_on</span>
+      <span>UCR Campus</span>
+    </div>
+    <a href="profile.html" aria-label="Profile" class="w-9 h-9 rounded-full bg-ub-dark flex items-center justify-center text-white hover:bg-ub-gray focus-visible:outline focus-visible:outline-2 focus-visible:outline-ub-green focus-visible:outline-offset-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+    </a>
+  </div>
+</header>
+
+<main class="pt-20 px-4 md:px-12 max-w-[1200px] mx-auto w-full">
+
+  <!-- Page heading -->
+  <div class="mb-4 flex items-end justify-between">
+    <div>
+      <div class="flex items-center gap-3 mb-0.5">
+        <h1 class="text-2xl font-bold text-ub-black font-display">Meal Match</h1>
+        <span id="offer-count-badge" class="hidden items-center gap-1.5 bg-ub-green-lt text-ub-green text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-ub-green inline-block animate-pulse"></span>
+          <span id="offer-count-num">0</span> live
+        </span>
+      </div>
+      <p class="text-ub-gray text-sm" id="feed-meta">Loading…</p>
+    </div>
+  </div>
+
+  <!-- Offer / Request tabs -->
+  <div class="grid grid-cols-2 gap-2 bg-white border border-ub-border rounded-2xl p-1.5 mb-4 shadow-sm">
+    <button id="kind-tab-offer" class="kind-tab active flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all" data-kind="offer">
+      <span class="material-symbols-outlined text-[18px]">redeem</span>
+      Offers <span class="kind-count text-xs opacity-70" data-kind="offer">0</span>
+    </button>
+    <button id="kind-tab-request" class="kind-tab flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all" data-kind="request">
+      <span class="material-symbols-outlined text-[18px]">pan_tool</span>
+      Requests <span class="kind-count text-xs opacity-70" data-kind="request">0</span>
+    </button>
+  </div>
+
+  <!-- Mobile post button (label flips with the tab) -->
+  <a id="mobile-post-btn" href="post-offer.html" class="md:hidden flex items-center justify-center gap-2 bg-ub-green text-ub-black w-full py-3.5 rounded-2xl font-bold text-sm mb-4 active:scale-[0.98] transition-all shadow-sm">
+    <span class="material-symbols-outlined text-[20px]">add</span><span id="mobile-post-label">Post an Offer</span>
+  </a>
+
+  <!-- Search + filters -->
+  <div class="mb-5 space-y-3">
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ub-gray">search</span>
+      <input id="mp-search" type="text" placeholder="Search by user or venue..."
+        class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white border border-ub-border text-ub-black placeholder:text-ub-gray font-medium focus:outline-none focus:ring-2 focus:ring-ub-green/30 shadow-sm"/>
+    </div>
+    <div class="flex gap-2 items-center pb-1">
+      <!-- Pill row scrolls horizontally when it overflows; right-edge fade
+           makes the overflow discoverable on mobile. -->
+      <div class="relative flex-1 min-w-0">
+        <div id="mp-type-pills" class="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+          <button class="ub-pill active flex-shrink-0" data-type="all">All types</button>
+          <button class="ub-pill flex-shrink-0" data-type="meal_swipe"><span class="mr-1">🍱</span>Meal Swipe</button>
+          <button class="ub-pill flex-shrink-0" data-type="guest_swipe"><span class="mr-1">🤝</span>Guest Swipe</button>
+          <button class="ub-pill flex-shrink-0" data-type="dining_dollars"><span class="mr-1">💸</span>Dining $</button>
+        </div>
+        <div aria-hidden="true" class="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-ub-surface to-transparent"></div>
+      </div>
+      <label class="flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap pl-2 flex-shrink-0">
+        <input id="mp-open-only" type="checkbox" class="rounded text-ub-green focus:ring-ub-green"/>
+        <span class="text-xs font-bold text-ub-gray">Open venues only</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Feed grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="marketplace-feed"></div>
+
+  <!-- Empty state -->
+  <div id="empty-state" class="hidden text-center py-20">
+    <div class="text-7xl mb-4">🐻</div>
+    <h3 class="text-xl font-bold text-ub-black mb-2 font-display">No offers right now</h3>
+    <p class="text-ub-gray mb-6 max-w-xs mx-auto">Be the first to post — your fellow Highlanders are hungry!</p>
+    <a href="post-offer.html" class="inline-flex items-center gap-2 bg-ub-green hover:bg-ub-green-dk text-ub-black px-8 py-3 rounded-full font-bold text-sm transition-colors">
+      <span class="material-symbols-outlined">add</span>Post the first offer
+    </a>
+  </div>
+
+  <!-- Trust trio -->
+  <section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <div class="p-5 bg-white rounded-2xl flex gap-3 items-start">
+      <span class="text-2xl leading-none">⚡</span>
+      <div>
+        <h4 class="font-bold text-ub-black text-sm">Instant Pickup</h4>
+        <p class="text-ub-gray text-xs mt-1">Meet on campus and swap in seconds.</p>
+      </div>
+    </div>
+    <div class="p-5 bg-white rounded-2xl flex gap-3 items-start">
+      <span class="text-2xl leading-none">🐻</span>
+      <div>
+        <h4 class="font-bold text-ub-black text-sm">Highlanders Only</h4>
+        <p class="text-ub-gray text-xs mt-1">A swap board built for UCR students, by UCR students.</p>
+      </div>
+    </div>
+    <div class="p-5 bg-white rounded-2xl flex gap-3 items-start">
+      <span class="text-2xl leading-none">⏳</span>
+      <div>
+        <h4 class="font-bold text-ub-black text-sm">Live Countdown</h4>
+        <p class="text-ub-gray text-xs mt-1">Every offer expires in 60 minutes — no stale posts.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom nav (canonical — same markup on every gated page; active link is set by the highlight script) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-ub-border h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-ub-gray hover:text-ub-black focus-visible:text-ub-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-ub-green/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-ub-gray hover:text-ub-black focus-visible:text-ub-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-ub-green/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-ub-gray hover:text-ub-black focus-visible:text-ub-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-ub-green/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-ub-gray hover:text-ub-black focus-visible:text-ub-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-ub-green/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  // Highlight the nav item that matches the current page. Single source of
+  // truth so every page renders the same nav markup.
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')       ? 'menus'
+              : path.includes('tracker.html')      ? 'tracker'
+              : path.includes('profile.html')      ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-ub-gray', 'hover:text-ub-black');
+    link.classList.add('text-ub-green');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-ub-black text-white px-6 py-3 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-[100] flex items-center gap-2">
+  <span class="material-symbols-outlined text-ub-green" style="font-variation-settings:'FILL' 1">check_circle</span>
+  <span class="font-bold text-sm" id="toast-text"></span>
+</div>
+
+<script src="data/menus-data.js" onerror=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+(async function () {
+  const { Offers, Hours, Claims, Session } = window.ScottySwipes;
+  if (!(await Session.requireOrRedirect())) return;  // RLS needs a signed-in user
+
+  let activeOffers = [];  // cache of the latest fetch; countdowns tick off this
+  const feed   = document.getElementById('marketplace-feed');
+  const empty  = document.getElementById('empty-state');
+  const meta   = document.getElementById('feed-meta');
+
+  const filters = { kind: 'offer', type: 'all', search: '', openOnly: false };
+
+  const TYPE_META = {
+    meal_swipe:     { label: 'Meal Swipe',  emoji: '🍱', stripe: 'stripe-meal_swipe' },
+    guest_swipe:    { label: 'Guest Swipe', emoji: '🤝', stripe: 'stripe-guest_swipe' },
+    dining_dollars: { label: 'Dining $',    emoji: '💸', stripe: 'stripe-dining_dollars' },
+  };
+
+  function escapeHtml(s) {
+    return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtMs(ms) {
+    const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
+    return `${m}:${s.toString().padStart(2,'0')}`;
+  }
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    t.classList.remove('opacity-0'); t.classList.add('opacity-100');
+    setTimeout(() => { t.classList.add('opacity-0'); t.classList.remove('opacity-100'); }, 1800);
+  }
+  function offerType(o) {
+    if (o.type) return o.type;
+    const v = (o.value || '').toLowerCase();
+    // Legacy migration: old offers used different type names
+    if (v.includes('meal block') || v.includes('meal swipe')) return 'meal_swipe';
+    if (v.includes('guest pass') || v.includes('guest swipe')) return 'guest_swipe';
+    if (v.includes('dining'))     return 'dining_dollars';
+    return 'meal_swipe';
+  }
+  function offerKind(o) { return o.kind === 'request' ? 'request' : 'offer'; }
+  function buildOpenVenueIndex() {
+    const out = new Set();
+    if (!window.MENU_DATA?.locations) return out;
+    for (const loc of window.MENU_DATA.locations) {
+      if (Hours.status(loc.hours).open !== true) continue;
+      loc.name.toLowerCase().split(/[\s:,]+/).filter(w => w.length > 2).forEach(w => out.add(w));
+      out.add(loc.id);
+    }
+    return out;
+  }
+  function offerAtOpenVenue(o, kws) {
+    const loc = (o.location || '').toLowerCase();
+    for (const kw of kws) if (loc.includes(kw)) return true;
+    return false;
+  }
+  function applyFilters(offers) {
+    const q = filters.search.trim().toLowerCase();
+    const kws = filters.openOnly ? buildOpenVenueIndex() : null;
+    return offers.filter(o => {
+      if (offerKind(o) !== filters.kind) return false;
+      if (filters.type !== 'all' && offerType(o) !== filters.type) return false;
+      if (q && !(o.user||'').toLowerCase().includes(q) && !(o.location||'').toLowerCase().includes(q) && !(o.value||'').toLowerCase().includes(q)) return false;
+      if (filters.openOnly && !offerAtOpenVenue(o, kws)) return false;
+      return true;
+    });
+  }
+
+  function renderCard(o) {
+    const type = offerType(o);
+    const kind = offerKind(o);
+    const meta = TYPE_META[type] || { label:'Other', emoji:'•', stripe:'stripe-guest_swipe' };
+    const ms   = Offers.msRemaining(o);
+    const cdBg = ms < 5*60_000 ? 'bg-red-500' : 'bg-ub-black';
+
+    // Action button label depends on kind:
+    //   - "offer"  : someone is offering → you "Claim" their offer
+    //   - "request": someone wants help  → you "Fulfill" their request
+    const actionLabel = kind === 'request' ? 'Fulfill Request' : 'Claim Offer';
+    const valueLabel  = kind === 'request' ? "They want" : "Get";
+    const priceLabel  = kind === 'request' ? "They'll pay you" : "Price";
+
+    // Tags only show 2 most-relevant ones so they don't crowd the deal block
+    const tags = (o.tags || []).slice(0, 3).map(t =>
+      `<span class="bg-ub-tag text-ub-gray px-2.5 py-0.5 rounded-full text-[11px] font-bold">${escapeHtml(t)}</span>`
+    ).join('');
+
+    // Notes only when present, max 80 chars
+    const notesHtml = o.notes
+      ? `<p class="text-ub-gray text-xs italic mt-2 line-clamp-2">"${escapeHtml(o.notes)}"</p>`
+      : '';
+
+    return `
+      <div class="offer-card" data-id="${o.id}">
+        <!-- Top stripe colored by type -->
+        <div class="h-1 ${meta.stripe}"></div>
+
+        <!-- Top metadata strip -->
+        <div class="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="kind-tag ${kind}">
+              ${kind === 'offer' ? '↗ Offer' : '↙ Request'}
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-ub-black">
+              <span class="text-base leading-none">${meta.emoji}</span>${meta.label}
+            </span>
+            <span class="text-ub-gray text-xs">·</span>
+            <span class="text-ub-gray text-xs flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[12px]">location_on</span>${escapeHtml(o.location||'Campus')}
+            </span>
+          </div>
+          <div class="countdown-wrap ${cdBg} text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 flex-shrink-0">
+            <span class="material-symbols-outlined text-[11px]">schedule</span>
+            <span class="countdown" data-id="${o.id}">${fmtMs(ms)}</span>
+          </div>
+        </div>
+
+        <!-- THE OFFER — visual anchor of the card.
+             When an "order" array is present (built from the menu picker),
+             show each picked item as a row. Otherwise show the free-text value. -->
+        <div class="px-4">
+          <div class="deal-block flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <p class="deal-label">${valueLabel}</p>
+                ${o.order && o.order.length
+                  ? `<div class="order-list mt-1">
+                       ${o.order.slice(0, 4).map(it => `<div class="order-row">${escapeHtml(it.name)}</div>`).join('')}
+                       ${o.order.length > 4 ? `<div class="order-more">+ ${o.order.length - 4} more</div>` : ''}
+                     </div>`
+                  : `<p class="deal-value truncate">${escapeHtml(o.value)}</p>`}
+              </div>
+              <span class="material-symbols-outlined deal-arrow text-[22px] mt-1">arrow_forward</span>
+              <div class="text-right flex-shrink-0">
+                <p class="deal-label">${priceLabel}</p>
+                <p class="deal-price">${escapeHtml(o.price)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supporting info: user + tags + notes -->
+        <div class="p-4 pt-3">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-6 h-6 rounded-full bg-ub-green-lt text-ub-green flex items-center justify-center font-bold text-[10px] flex-shrink-0">${escapeHtml(o.initials||'··')}</div>
+            <span class="font-bold text-ub-black text-xs truncate">${escapeHtml(o.user||'Anonymous')}</span>
+            ${o.pickup && o.pickup !== 'flexible' ? `<span class="text-ub-gray text-xs ml-auto">${escapeHtml(o.pickup)}</span>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-1 mb-2">${tags}</div>
+          ${notesHtml}
+          <button class="claim-btn w-full bg-ub-green hover:bg-ub-green-dk text-ub-black font-bold py-2.5 rounded-xl transition-colors active:scale-[0.98] text-sm mt-3" data-id="${o.id}" data-contact="${escapeHtml(o.contact||'')}">
+            ${actionLabel}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  async function render() {
+    activeOffers = await Offers.active();
+    const allActive = activeOffers;
+    // Per-kind totals for the tabs
+    const offerCount   = allActive.filter(o => offerKind(o) === 'offer').length;
+    const requestCount = allActive.filter(o => offerKind(o) === 'request').length;
+    document.querySelector('.kind-count[data-kind="offer"]').textContent   = offerCount;
+    document.querySelector('.kind-count[data-kind="request"]').textContent = requestCount;
+    // Mobile post-button label reflects whichever tab is active
+    const mblbl = document.getElementById('mobile-post-label');
+    if (mblbl) mblbl.textContent = filters.kind === 'request' ? 'Post a Request' : 'Post an Offer';
+
+    const offers    = applyFilters(allActive);
+    const filtering = filters.type !== 'all' || filters.search || filters.openOnly;
+
+    // Live badge reflects ONLY the current tab, so it can't contradict the
+    // "N active offers" / "N active requests" line directly underneath it.
+    const currentTabActive = filters.kind === 'request' ? requestCount : offerCount;
+    const badge    = document.getElementById('offer-count-badge');
+    const badgeNum = document.getElementById('offer-count-num');
+    if (badge && badgeNum) {
+      badgeNum.textContent = currentTabActive;
+      badge.classList.toggle('hidden', currentTabActive === 0);
+      badge.classList.toggle('inline-flex', currentTabActive > 0);
+    }
+
+    if (offers.length === 0) {
+      feed.classList.add('hidden');
+      empty.classList.remove('hidden');
+      empty.querySelector('h3').textContent = filtering ? 'No matching offers' : 'No offers right now';
+      empty.querySelector('p').textContent  = filtering
+        ? 'Try clearing filters or post the first one.'
+        : 'Be the first to post — your fellow Highlanders are hungry!';
+      meta.textContent = filtering ? `0 of ${allActive.length} match your filter` : 'No active offers right now';
+    } else {
+      feed.classList.remove('hidden');
+      empty.classList.add('hidden');
+      feed.innerHTML = offers.map(renderCard).join('');
+      const expiringSoon = offers.filter(o => Offers.msRemaining(o) < 10*60_000).length;
+      const urgency = expiringSoon > 0 ? ` · ${expiringSoon} expiring <10m` : '';
+      meta.textContent = filtering
+        ? `${offers.length} of ${allActive.length} match · live${urgency}`
+        : `${offers.length} active ${offers.length === 1 ? 'offer' : 'offers'} · live${urgency}`;
+      wireClaims();
+      tickCountdowns(offers);
+    }
+  }
+
+  // Kind-tab toggle (Offers vs Requests)
+  document.querySelectorAll('.kind-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.kind-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      filters.kind = tab.dataset.kind;
+      render();
+    });
+  });
+
+  document.getElementById('mp-search').addEventListener('input', e => { filters.search = e.target.value; render(); });
+  document.querySelectorAll('.ub-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      filters.type = pill.dataset.type;
+      document.querySelectorAll('.ub-pill').forEach(p => p.classList.toggle('active', p === pill));
+      render();
+    });
+  });
+  document.getElementById('mp-open-only').addEventListener('change', e => { filters.openOnly = e.target.checked; render(); });
+
+  function wireClaims() {
+    document.querySelectorAll('.claim-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const offer = activeOffers.find(o => o.id === id);
+        if (!offer) { showToast('This offer just expired'); render(); return; }
+
+        const original = btn.textContent;
+        btn.textContent = 'Confirming...';
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+
+        // claim_offer RPC atomically marks the offer claimed AND creates the
+        // claim record, so one call replaces the old claim()+create() pair.
+        try {
+          const claim = await Claims.create(offer);
+          btn.textContent = 'Claimed — opening meetup…';
+          btn.classList.remove('bg-ub-green','hover:bg-ub-green-dk','opacity-60');
+          btn.classList.add('bg-ub-black');
+          showToast(`Claimed ${offer.value} — opening meetup page`);
+          setTimeout(() => {
+            window.location.href = `meetup.html?id=${encodeURIComponent(claim.id)}`;
+          }, 700);
+        } catch (err) {
+          btn.textContent = original;
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          showToast((err.message || '').includes('already claimed')
+            ? 'Someone just claimed this'
+            : 'Could not claim — try again');
+          render();
+        }
+      });
+    });
+  }
+
+  function tickCountdowns(offers) {
+    // Keep the inline layout the card already laid out — only swap the bg color.
+    const BASE = 'countdown-wrap text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 flex-shrink-0';
+    document.querySelectorAll('.countdown').forEach(el => {
+      const o = offers.find(x => x.id === el.dataset.id);
+      if (!o) return;
+      const ms   = Offers.msRemaining(o);
+      const wrap = el.closest('.countdown-wrap');
+      if (ms <= 0) {
+        el.textContent = 'Expired';
+        if (wrap) wrap.className = `${BASE} bg-red-500`;
+      } else {
+        el.textContent = fmtMs(ms);
+        if (wrap) wrap.className = `${BASE} ${ms < 5*60_000 ? 'bg-red-500' : 'bg-ub-black'}`;
+      }
+    });
+  }
+
+  render();
+  setInterval(() => tickCountdowns(activeOffers), 1000);  // ticks off cache, no refetch
+  setInterval(render, 30_000);                             // periodic refetch
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

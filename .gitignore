@@ -1,0 +1,21 @@
+# Secrets — never commit. The Supabase service_role key bypasses RLS.
+.env
+.env.*
+!.env.example
+
+# Scraper artifacts / caches
+data/.nutrition-cache.json
+scraper/__pycache__/
+**/__pycache__/
+*.pyc
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NOTE: these ARE safe to commit (kept intentionally):
+#   - app.supabase.js  → contains only the public anon key (RLS-protected)
+#   - .mcp.json        → only the project URL + ref, no secret
+#   - data/menus.json, data/menus-data.js → generated public menu data

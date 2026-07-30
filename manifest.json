@@ -1,0 +1,21 @@
+{
+  "name": "ScottySwipes",
+  "short_name": "Swipes",
+  "description": "Campus menus with real nutrition data, a swipe-sharing board, and a one-tap meal tracker for UCR students.",
+  "start_url": "marketplace.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#002975",
+  "background_color": "#F6F6F6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Menus", "url": "menus.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tracker", "url": "tracker.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Post an offer", "url": "post-offer.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

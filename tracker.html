@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>ScottySwipes — Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  * { font-family:'Inter',sans-serif; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#F6F6F6; color:#1A1A1A; }
+
+  .progress-ring__circle { transition:stroke-dashoffset .6s ease-out; transform:rotate(-90deg); transform-origin:50% 50%; }
+
+  /* macro accordion */
+  .macro-row { transition:background .12s; }
+  .macro-row:hover { background:#F6F6F6; }
+
+  /* hydration */
+  .glass-btn { transition:all .15s; }
+  .glass-btn.filled { background:#FFF3CC; }
+  .glass-btn.filled .material-symbols-outlined { color:#F1AB00; }
+
+  /* Allergen pills */
+  .allergen-pill { transition: all .12s; }
+  .allergen-pill:has(input:checked) {
+    background: rgba(186,26,26,.10);
+    border-color: #ba1a1a;
+    color: #8B1414;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-20">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 h-16 bg-[#002975] flex items-center justify-between px-4 md:px-12">
+  <a href="marketplace.html" class="flex items-center gap-2 select-none">
+    <svg viewBox="0 0 28 34" width="26" height="32" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="text-white font-bold text-lg tracking-tight" style="font-family:DM Sans, system-ui, sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+  </a>
+  <div class="flex items-center gap-2 text-white">
+    <a href="profile.html" aria-label="Profile" class="w-9 h-9 rounded-full bg-[#003DA5] flex items-center justify-center hover:bg-[#004db5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] focus-visible:outline-offset-2 transition-colors">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+    </a>
+  </div>
+</header>
+
+<main class="pt-20 px-4 md:px-12 max-w-[1000px] mx-auto">
+
+  <!-- Top grid: ring + macros -->
+  <section class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-4">
+
+    <!-- Calorie ring card -->
+    <div class="md:col-span-7 bg-white rounded-2xl p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-bold text-lg" style="font-family:DM Sans, system-ui, sans-serif">Daily Fuel</h2>
+        <button id="open-goals-btn" class="flex items-center gap-1.5 text-[#6B6B6B] hover:text-[#002975] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] text-xs font-bold transition-colors px-2 py-1 rounded-full hover:bg-[#F6F6F6]" title="Edit your daily targets">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span> Goals
+        </button>
+      </div>
+      <!-- Shown only until the user has saved Goals for the first time -->
+      <button id="personalize-cta" type="button"
+              class="hidden w-full mb-5 flex items-center gap-3 text-left bg-[#FFF3CC] hover:bg-[#FFE9A0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] border border-[#FFE082] rounded-xl px-3 py-2.5 transition-colors">
+        <span class="material-symbols-outlined text-[#B07800]" aria-hidden="true">tune</span>
+        <span class="flex-1 text-xs leading-snug">
+          <span class="block font-bold text-[#1A1A1A]">These are starter targets.</span>
+          <span class="text-[#6B6B6B]">Tap to set your real calorie + macro goal so the health scores fit you.</span>
+        </span>
+        <span class="material-symbols-outlined text-[#6B6B6B]" aria-hidden="true">chevron_right</span>
+      </button>
+      <div class="flex flex-col sm:flex-row items-center gap-6">
+        <!-- Ring -->
+        <div class="relative w-44 h-44 flex-shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full" viewBox="0 0 176 176">
+            <circle cx="88" cy="88" r="72" fill="none" stroke="#F0F0F0" stroke-width="12"/>
+            <circle id="progress-ring" class="progress-ring__circle" cx="88" cy="88" r="72"
+              fill="none" stroke="#F1AB00" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="452.39" stroke-dashoffset="452.39"/>
+          </svg>
+          <div class="absolute flex flex-col items-center">
+            <span id="ring-remaining" class="font-bold text-2xl text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif">2,500</span>
+            <span class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest">Remaining</span>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="flex-1 w-full space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[#F6F6F6] rounded-xl p-3">
+              <p class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest mb-1">Consumed</p>
+              <p class="font-bold text-lg text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif"><span id="consumed-kcal">0</span> <span class="text-sm font-normal text-[#6B6B6B]">kcal</span></p>
+            </div>
+            <div class="bg-[#F6F6F6] rounded-xl p-3">
+              <p class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest mb-1">Goal</p>
+              <p class="font-bold text-lg text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif"><span id="goal-kcal">2,500</span> <span class="text-sm font-normal text-[#6B6B6B]">kcal</span></p>
+            </div>
+          </div>
+          <p id="progress-msg" class="text-sm text-[#6B6B6B] leading-snug">Tap any menu item to start logging your day.</p>
+          <a href="menus.html" class="inline-flex items-center gap-1.5 bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold px-5 py-2.5 rounded-xl text-sm transition-colors">
+            <span class="material-symbols-outlined text-[16px]">add</span>Log Meal
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Macros card with dropdown -->
+    <div class="md:col-span-5 bg-[#002975] text-white rounded-2xl p-6 shadow-sm flex flex-col">
+      <!-- Header row -->
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-bold text-lg text-[#F1AB00]" style="font-family:DM Sans, system-ui, sans-serif">Macros</h2>
+        <button id="macro-toggle-btn" onclick="toggleMacroDetail()" class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors">
+          <span id="macro-toggle-label">Details</span>
+          <span class="material-symbols-outlined text-[14px]" id="macro-toggle-chevron">expand_more</span>
+        </button>
+      </div>
+
+      <!-- Summary bars (always visible) -->
+      <div class="space-y-4 flex-1">
+        <!-- Protein -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="text-[11px] font-bold text-white/60 uppercase tracking-widest">Protein</span>
+            <span class="text-xs font-bold"><span id="protein-g">0</span>g <span class="text-white/40 font-normal">/ <span id="goal-protein">180</span>g</span></span>
+          </div>
+          <div class="w-full h-2 bg-white/15 rounded-full">
+            <div id="protein-bar" class="h-2 rounded-full bg-[#F1AB00] transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+        <!-- Carbs -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="text-[11px] font-bold text-white/60 uppercase tracking-widest">Carbs</span>
+            <span class="text-xs font-bold"><span id="carbs-g">0</span>g <span class="text-white/40 font-normal">/ <span id="goal-carbs">300</span>g</span></span>
+          </div>
+          <div class="w-full h-2 bg-white/15 rounded-full">
+            <div id="carbs-bar" class="h-2 rounded-full bg-white/70 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+        <!-- Fat -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="text-[11px] font-bold text-white/60 uppercase tracking-widest">Fat</span>
+            <span class="text-xs font-bold"><span id="fat-g">0</span>g <span class="text-white/40 font-normal">/ <span id="goal-fat">65</span>g</span></span>
+          </div>
+          <div class="w-full h-2 bg-white/15 rounded-full">
+            <div id="fat-bar" class="h-2 rounded-full bg-orange-400 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expandable detail dropdown -->
+      <div id="macro-detail" class="hidden mt-5 pt-5 border-t border-white/15">
+        <p class="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-3">Per-macro breakdown</p>
+        <div class="space-y-2" id="macro-detail-rows">
+          <!-- Filled by JS -->
+        </div>
+        <p class="mt-4 text-xs text-white/40 italic">"Fuel the beast within."</p>
+      </div>
+
+      <p class="mt-5 pt-4 border-t border-white/15 text-xs text-white/40 italic" id="macro-tagline">"Fuel the beast within."</p>
+    </div>
+  </section>
+
+  <!-- Planned section -->
+  <section id="planned-section" class="hidden mb-4">
+    <div class="bg-white rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="material-symbols-outlined text-[#F1AB00]">event_available</span>
+        <h3 class="font-bold text-[#1A1A1A]" style="font-family:DM Sans, system-ui, sans-serif">
+          Coming up today
+          <span id="planned-summary" class="text-sm text-[#6B6B6B] font-normal ml-1"></span>
+        </h3>
+      </div>
+      <div id="planned-list" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- Meal log + sidebar -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+    <!-- Log -->
+    <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm">
+      <h3 class="font-bold text-[#1A1A1A] mb-4" style="font-family:DM Sans, system-ui, sans-serif">Today's Fuel Log</h3>
+      <div id="log-list"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-4">
+      <!-- Hydration -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold text-[#1A1A1A] text-sm uppercase tracking-widest">Hydration</h4>
+          <span class="material-symbols-outlined text-[#3B82F6] text-[20px]" style="font-variation-settings:'FILL' 1">water_drop</span>
+        </div>
+        <div class="flex items-center justify-between gap-3 py-2">
+          <button id="water-minus" type="button" aria-label="Remove a glass"
+                  class="w-12 h-12 rounded-full bg-[#F6F6F6] hover:bg-[#E9E9E9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center text-[#1A1A1A] active:scale-95">
+            <span class="material-symbols-outlined text-[22px]">remove</span>
+          </button>
+          <div class="flex-1 text-center select-none">
+            <div class="font-bold text-[#1A1A1A] leading-none" style="font-family:'DM Sans',sans-serif;font-size:42px"><span id="water-count">0</span></div>
+            <div class="text-[11px] uppercase tracking-widest text-[#6B6B6B] mt-1.5 font-semibold">
+              <span id="water-label">glasses</span> · 8 oz each
+            </div>
+          </div>
+          <button id="water-plus" type="button" aria-label="Add a glass"
+                  class="w-12 h-12 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white transition-colors flex items-center justify-center active:scale-95 shadow-[0_4px_12px_rgba(59,130,246,.35)]">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1">add</span>
+          </button>
+        </div>
+        <div class="mt-3 h-1.5 bg-[#F6F6F6] rounded-full overflow-hidden">
+          <div id="water-bar" class="h-full bg-[#3B82F6] rounded-full transition-all duration-300" style="width:0%"></div>
+        </div>
+        <p class="mt-2 text-[11px] text-[#6B6B6B] flex justify-between">
+          <span><span id="water-oz">0</span> oz today</span>
+          <span class="text-[#6B6B6B]" data-water-goal>Goal: 64 oz</span>
+        </p>
+      </div>
+      <!-- Tip -->
+      <div class="bg-[#002975] rounded-2xl p-5">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-[#F1AB00] text-[18px]">lightbulb</span>
+          <h4 class="font-bold text-white text-sm">Pro Tip</h4>
+        </div>
+        <p class="text-white/60 text-sm leading-relaxed">Calorie + macro estimates are based on station type. FoodPro has exact values on per-item pages.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Goals settings modal -->
+<div id="goals-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-[#E9E9E9] flex items-center justify-between sticky top-0 bg-white rounded-t-2xl">
+      <div>
+        <h2 class="font-bold text-lg text-[#1A1A1A]" style="font-family:DM Sans,sans-serif">Daily Targets</h2>
+        <p class="text-xs text-[#6B6B6B]">Customize to your training, weight, or wellness goals.</p>
+      </div>
+      <button id="goals-close-btn" class="w-9 h-9 rounded-full bg-[#F6F6F6] hover:bg-[#E9E9E9] flex items-center justify-center text-[#6B6B6B]">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <form id="goals-form" class="p-6 space-y-5">
+      <div>
+        <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5">Calories</label>
+        <div class="relative">
+          <input id="g-kcal" type="number" min="800" max="8000" step="50" required
+            class="w-full px-4 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors"/>
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-sm font-bold">kcal/day</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5">Protein</label>
+          <div class="relative">
+            <input id="g-protein" type="number" min="20" max="500" step="5" required
+              class="w-full px-3 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors"/>
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-xs font-bold">g</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5">Carbs</label>
+          <div class="relative">
+            <input id="g-carbs" type="number" min="20" max="800" step="5" required
+              class="w-full px-3 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors"/>
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-xs font-bold">g</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5">Fat</label>
+          <div class="relative">
+            <input id="g-fat" type="number" min="10" max="300" step="5" required
+              class="w-full px-3 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors"/>
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-xs font-bold">g</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5">Water</label>
+        <div class="relative">
+          <input id="g-water" type="number" min="1" max="20" step="1" required
+            class="w-full px-4 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors"/>
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] text-sm font-bold">glasses/day · 8 oz each</span>
+        </div>
+      </div>
+      <!-- Quick-preset buttons (also sets body_goal) -->
+      <div>
+        <p class="text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-2">Body goal · personalizes Health Scores</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="goal-preset px-2 py-2 rounded-xl border border-[#E9E9E9] hover:border-[#002975] hover:bg-[#F6F6F6] text-xs font-bold text-[#1A1A1A]" data-preset="cut">Cut <span class="block text-[10px] font-normal text-[#6B6B6B]">1800 / 160 / 180 / 50</span></button>
+          <button type="button" class="goal-preset px-2 py-2 rounded-xl border border-[#E9E9E9] hover:border-[#002975] hover:bg-[#F6F6F6] text-xs font-bold text-[#1A1A1A]" data-preset="maintain">Maintain <span class="block text-[10px] font-normal text-[#6B6B6B]">2500 / 180 / 300 / 65</span></button>
+          <button type="button" class="goal-preset px-2 py-2 rounded-xl border border-[#E9E9E9] hover:border-[#002975] hover:bg-[#F6F6F6] text-xs font-bold text-[#1A1A1A]" data-preset="bulk">Bulk <span class="block text-[10px] font-normal text-[#6B6B6B]">3200 / 220 / 380 / 90</span></button>
+        </div>
+      </div>
+
+      <!-- Dietary preference -->
+      <div>
+        <label class="block text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-1.5" for="g-pref">Dietary preference</label>
+        <select id="g-pref" class="w-full px-4 py-3 border-2 border-[#E9E9E9] rounded-xl font-bold text-[#1A1A1A] focus:border-[#F1AB00] outline-none transition-colors bg-white">
+          <option value="">No preference</option>
+          <option value="vegan">Vegan</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="gluten_free">Gluten-Free</option>
+          <option value="halal">Halal</option>
+        </select>
+      </div>
+
+      <!-- Allergen avoidance -->
+      <div>
+        <p class="text-xs font-bold text-[#6B6B6B] uppercase tracking-widest mb-2">Avoid these allergens</p>
+        <div class="grid grid-cols-3 gap-2" id="allergen-chips">
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="milk" class="sr-only">Milk</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="eggs" class="sr-only">Eggs</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="fish" class="sr-only">Fish</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="shellfish" class="sr-only">Shellfish</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="tree_nuts" class="sr-only">Tree Nuts</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="peanuts" class="sr-only">Peanuts</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="wheat" class="sr-only">Wheat</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="soybeans" class="sr-only">Soy</label>
+          <label class="allergen-pill flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#E9E9E9] rounded-xl cursor-pointer text-xs font-bold text-[#1A1A1A] hover:border-[#ABABAB]"><input type="checkbox" value="sesame" class="sr-only">Sesame</label>
+        </div>
+        <p class="text-[11px] text-[#6B6B6B] mt-2">Items with these allergens get a red warning badge across the app.</p>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="goals-reset-btn" class="flex-1 py-3 rounded-xl border-2 border-[#E9E9E9] hover:border-[#ABABAB] text-[#6B6B6B] font-bold transition-colors text-sm">Reset to defaults</button>
+        <button type="submit" class="flex-1 py-3 rounded-xl bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold transition-colors text-sm">Save targets</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Bottom nav (canonical) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-[#E9E9E9] h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')   ? 'menus'
+              : path.includes('tracker.html')  ? 'tracker'
+              : path.includes('profile.html')  ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-[#6B6B6B]', 'hover:text-[#1A1A1A]');
+    link.classList.add('text-[#F1AB00]');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+(async function () {
+  const { MealLog, MealPlan, Goals, Session } = window.ScottySwipes;
+  if (!(await Session.requireOrRedirect())) return;  // tracker data is per-user (RLS)
+  // Pull from user-customizable Goals. Re-read at the top of every refresh() so
+  // saving new targets updates the UI immediately. Goals.get() reads a cache
+  // that Goals.load() (in init below) fills from Supabase.
+  let goals = Goals.get();
+  const DAILY_KCAL    = () => goals.kcal;
+  const DAILY_PROTEIN = () => goals.protein_g;
+  const DAILY_CARBS   = () => goals.carbs_g;
+  const DAILY_FAT     = () => goals.fat_g;
+
+  const STATION_ICON = {
+    'Wok Kitchen':'ramen_dining','Hot Plate':'lunch_dining','Three-Sixty Grill':'outdoor_grill',
+    'The Carvery':'kebab_dining','Salad, Deli and More':'restaurant','Specialty Soups':'soup_kitchen',
+    'Sweets & Treats':'icecream','Build Your Own Vegan Bowl':'rice_bowl',
+    'Proteins':'set_meal','Sauces':'water_drop','Sides':'tapas','Toppings':'salad',
+  };
+  function stationIcon(s) { return STATION_ICON[s] || 'restaurant'; }
+  function escapeHtml(s) {
+    return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtTime(ms) {
+    return new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  }
+
+  // ---- Ring ----
+  function renderRing(consumed) {
+    const ratio = Math.min(1, consumed / DAILY_KCAL());
+    const circ  = 452.39;
+    document.getElementById('progress-ring').style.strokeDashoffset = circ * (1 - ratio);
+    document.getElementById('consumed-kcal').textContent = consumed.toLocaleString();
+    document.getElementById('ring-remaining').textContent = Math.max(0, DAILY_KCAL() - consumed).toLocaleString();
+    const msg = document.getElementById('progress-msg');
+    if (consumed === 0) msg.textContent = 'Tap any menu item to start logging your day.';
+    else if (consumed < DAILY_KCAL() * 0.4) msg.textContent = `${Math.round(ratio*100)}% to goal — keep fueling, Highlander!`;
+    else if (consumed < DAILY_KCAL()) msg.textContent = `Solid progress — ${(DAILY_KCAL()-consumed).toLocaleString()} kcal to go.`;
+    else msg.textContent = 'Goal hit! Consider light evening options if still hungry.';
+  }
+
+  // ---- Macros ----
+  function renderMacros(protein_g, carbs_g, fat_g) {
+    document.getElementById('protein-g').textContent = protein_g;
+    document.getElementById('protein-bar').style.width = Math.min(100, (protein_g / DAILY_PROTEIN()) * 100) + '%';
+    document.getElementById('carbs-g').textContent = carbs_g;
+    document.getElementById('carbs-bar').style.width = Math.min(100, (carbs_g / DAILY_CARBS()) * 100) + '%';
+    document.getElementById('fat-g').textContent = fat_g;
+    document.getElementById('fat-bar').style.width = Math.min(100, (fat_g / DAILY_FAT()) * 100) + '%';
+
+    // Update detail rows if panel is open
+    renderMacroDetail(protein_g, carbs_g, fat_g);
+  }
+
+  function renderMacroDetail(protein_g, carbs_g, fat_g) {
+    const rows = document.getElementById('macro-detail-rows');
+    if (!rows) return;
+    const macros = [
+      { label:'Protein', val:protein_g, goal:DAILY_PROTEIN(), unit:'g', color:'#F1AB00', pct: Math.min(100, Math.round((protein_g/DAILY_PROTEIN())*100)) },
+      { label:'Carbs',   val:carbs_g,   goal:DAILY_CARBS(),   unit:'g', color:'rgba(255,255,255,.7)', pct: Math.min(100, Math.round((carbs_g/DAILY_CARBS())*100)) },
+      { label:'Fat',     val:fat_g,     goal:DAILY_FAT(),     unit:'g', color:'#fb923c',              pct: Math.min(100, Math.round((fat_g/DAILY_FAT())*100)) },
+    ];
+    rows.innerHTML = macros.map(m => `
+      <div class="macro-row rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="font-bold text-white text-sm">${m.label}</span>
+            <span class="text-white/40 text-xs ml-1">/ ${m.goal}${m.unit}</span>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-white text-sm">${m.val}${m.unit}</span>
+            <span class="text-white/40 text-xs ml-1">${m.pct}%</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-white/15 rounded-full">
+          <div class="h-1.5 rounded-full transition-all duration-500" style="width:${m.pct}%;background:${m.color}"></div>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  // ---- Macro dropdown toggle ----
+  window.toggleMacroDetail = async function() {
+    const panel   = document.getElementById('macro-detail');
+    const chevron = document.getElementById('macro-toggle-chevron');
+    const label   = document.getElementById('macro-toggle-label');
+    const tagline = document.getElementById('macro-tagline');
+    const open    = !panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', open);
+    chevron.textContent = open ? 'expand_more' : 'expand_less';
+    label.textContent   = open ? 'Details' : 'Hide';
+    if (tagline) tagline.classList.toggle('hidden', !open);
+    if (!open) {
+      // Populate detail when opening
+      const t = await MealLog.todayTotals();
+      renderMacroDetail(t.protein_g, t.carbs_g || 0, t.fat_g || 0);
+    }
+  };
+
+  // ---- Log ----
+  // Order meals in eating-day order; everything else falls into "Snacks".
+  const MEAL_ORDER = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Snacks'];
+  const MEAL_ICONS = {
+    'Breakfast': 'free_breakfast',
+    'Brunch':    'brunch_dining',
+    'Lunch':     'lunch_dining',
+    'Dinner':    'dinner_dining',
+    'Snacks':    'cookie',
+  };
+  function normalizeMeal(raw) {
+    const m = (raw || '').trim();
+    if (MEAL_ORDER.includes(m)) return m;
+    return 'Snacks';
+  }
+
+  function renderLog(items) {
+    const list = document.getElementById('log-list');
+    if (items.length === 0) {
+      list.innerHTML = `
+        <div class="flex flex-col items-center py-10 text-center">
+          <span class="text-5xl mb-3">🍽️</span>
+          <p class="font-bold text-[#1A1A1A] mb-1">Nothing logged yet</p>
+          <p class="text-[#6B6B6B] text-sm">Head to <a class="text-[#F1AB00] font-bold underline" href="menus.html">Menus</a> and tap any item to log it.</p>
+        </div>`;
+      return;
+    }
+    // Bucket by meal, preserving log order within each bucket.
+    const buckets = {};
+    for (const it of items) {
+      const meal = normalizeMeal(it.meal);
+      (buckets[meal] ||= []).push(it);
+    }
+    const renderRow = (item) => {
+      const cover = item.emoji
+        ? `<span class="text-2xl leading-none">${escapeHtml(item.emoji)}</span>`
+        : `<span class="material-symbols-outlined text-[#F1AB00]">${stationIcon(item.station)}</span>`;
+      return `
+        <div class="log-row flex items-center gap-3 p-3 rounded-xl hover:bg-[#F6F6F6] transition-colors group" data-id="${item.id}">
+          <div class="w-12 h-12 rounded-xl bg-[#FFF3CC] flex items-center justify-center flex-shrink-0 overflow-hidden">${cover}</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-[#1A1A1A] text-sm truncate">${escapeHtml(item.name)}</p>
+            <p class="text-[#6B6B6B] text-xs">${escapeHtml(item.location_name||'Campus')} · ${fmtTime(item.logged_at)}</p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p class="font-bold text-[#1A1A1A] text-sm">${item.kcal} kcal</p>
+            <p class="text-[#F1AB00] text-xs font-semibold">${Math.round((item.protein_g || 0) * 10) / 10}g protein</p>
+          </div>
+          <button class="delete-btn text-[#6B6B6B] hover:text-red-500 transition-colors p-1.5 opacity-0 group-hover:opacity-100" data-id="${item.id}">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>`;
+    };
+    const sections = MEAL_ORDER
+      .filter(m => buckets[m]?.length)
+      .map(m => {
+        const rows = buckets[m];
+        const subtotalKcal = rows.reduce((s, r) => s + (r.kcal || 0), 0);
+        const subtotalProtein = Math.round(rows.reduce((s, r) => s + (r.protein_g || 0), 0) * 10) / 10;
+        return `
+          <section class="meal-section">
+            <header class="flex items-center justify-between px-1 pt-3 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#F1AB00] text-[18px]">${MEAL_ICONS[m]}</span>
+                <h4 class="font-bold text-[#1A1A1A] uppercase tracking-widest" style="font-size:11px;font-family:'DM Sans',sans-serif">${m}</h4>
+                <span class="text-[10px] font-bold text-[#6B6B6B] bg-[#F6F6F6] rounded-full px-2 py-0.5">${rows.length}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-bold text-[#1A1A1A] text-sm">${subtotalKcal}</span>
+                <span class="text-[10px] text-[#6B6B6B] ml-1">kcal</span>
+                <span class="text-[10px] text-[#6B6B6B] mx-1.5">·</span>
+                <span class="text-[#F1AB00] text-xs font-bold">${subtotalProtein}g P</span>
+              </div>
+            </header>
+            <div class="space-y-0.5">${rows.map(renderRow).join('')}</div>
+          </section>`;
+      });
+    list.innerHTML = sections.join('');
+    list.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('.log-row');
+        row.style.opacity = '0'; row.style.transform = 'translateX(16px)'; row.style.transition = 'all .2s';
+        setTimeout(async () => { await MealLog.remove(btn.dataset.id); refresh(); }, 200);
+      });
+    });
+  }
+
+  // ---- Planned ----
+  async function renderPlanned() {
+    const totals  = await MealPlan.todayTotals();
+    const section = document.getElementById('planned-section');
+    const summary = document.getElementById('planned-summary');
+    const list    = document.getElementById('planned-list');
+    if (totals.count === 0) { section.classList.add('hidden'); return; }
+    section.classList.remove('hidden');
+    summary.textContent = `· ${totals.count} item${totals.count>1?'s':''} · ~${totals.kcal.toLocaleString()} kcal`;
+    list.innerHTML = totals.items.map(p => `
+      <div class="plan-row flex items-center gap-3 p-3 rounded-xl border border-[#F1AB00]/20 bg-[#FFF3CC]/50" data-id="${p.id}">
+        <div class="w-10 h-10 rounded-xl bg-[#FFF3CC] flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-[#F1AB00] text-[18px]">event_available</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-[#1A1A1A] text-sm truncate">${escapeHtml(p.name)}</p>
+          <p class="text-[#6B6B6B] text-xs">${escapeHtml(p.location_name||'Campus')}${p.meal?' · '+escapeHtml(p.meal):''}</p>
+        </div>
+        <div class="hidden sm:block text-right mr-2">
+          <p class="font-bold text-[#1A1A1A] text-xs">~${p.kcal} kcal</p>
+          <p class="text-[#6B6B6B] text-[11px]">${Math.round((p.protein_g || 0) * 10) / 10}g protein</p>
+        </div>
+        <button class="eat-btn bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold text-xs px-3 py-1.5 rounded-full transition-colors flex items-center gap-1 flex-shrink-0" data-id="${p.id}">
+          <span class="material-symbols-outlined text-[14px]">restaurant</span>Ate it
+        </button>
+        <button class="remove-plan-btn text-[#6B6B6B] hover:text-red-500 transition-colors p-1 flex-shrink-0" data-id="${p.id}">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>`
+    ).join('');
+    list.querySelectorAll('.eat-btn').forEach(btn => btn.addEventListener('click', async () => { await MealPlan.markEaten(btn.dataset.id); refresh(); }));
+    list.querySelectorAll('.remove-plan-btn').forEach(btn => btn.addEventListener('click', async () => { await MealPlan.remove(btn.dataset.id); refresh(); }));
+  }
+
+  // Push the current goals out to the static labels (so '/ 180g' updates etc.)
+  function refreshGoalLabels() {
+    document.getElementById('goal-kcal').textContent = goals.kcal.toLocaleString();
+    document.getElementById('goal-protein').textContent = goals.protein_g;
+    document.getElementById('goal-carbs').textContent = goals.carbs_g;
+    document.getElementById('goal-fat').textContent = goals.fat_g;
+  }
+
+  async function refresh() {
+    goals = Goals.get();
+    refreshGoalLabels();
+    const t = await MealLog.todayTotals();
+    renderRing(t.kcal);
+    renderMacros(t.protein_g, t.carbs_g || 0, t.fat_g || 0);
+    renderLog(t.items);
+    await renderPlanned();
+    renderWater();
+    // Toggle the "starter targets" prompt based on whether the user has saved
+    // Goals at least once.
+    const cta = document.getElementById('personalize-cta');
+    if (cta) cta.classList.toggle('hidden', !!goals.customized);
+  }
+
+  // ---- Goals modal --------------------------------------------------------
+  const goalsModal  = document.getElementById('goals-modal');
+  const goalsForm   = document.getElementById('goals-form');
+  function openGoalsModal() {
+    const g = Goals.get();
+    document.getElementById('g-kcal').value    = g.kcal;
+    document.getElementById('g-protein').value = g.protein_g;
+    document.getElementById('g-carbs').value   = g.carbs_g;
+    document.getElementById('g-fat').value     = g.fat_g;
+    document.getElementById('g-water').value   = g.water_glasses;
+    document.getElementById('g-pref').value    = g.dietary_pref || '';
+    // Allergen checkboxes
+    const avoidSet = new Set(g.avoid_allergens || []);
+    document.querySelectorAll('#allergen-chips input').forEach(cb => { cb.checked = avoidSet.has(cb.value); });
+    // Reset the form's "pending preset" to the current saved body_goal so a
+    // previous unsaved preset click doesn't bleed into the next save.
+    goalsForm.dataset.bodyGoal = g.body_goal || 'maintain';
+    // Highlight active preset
+    document.querySelectorAll('.goal-preset').forEach(b => {
+      b.classList.toggle('!border-[#002975]', b.dataset.preset === g.body_goal);
+      b.classList.toggle('!bg-[#F0F4FF]',     b.dataset.preset === g.body_goal);
+    });
+    goalsModal.classList.remove('hidden');
+    goalsModal.classList.add('flex');
+  }
+  function closeGoalsModal() {
+    goalsModal.classList.add('hidden');
+    goalsModal.classList.remove('flex');
+  }
+  document.getElementById('open-goals-btn').addEventListener('click', openGoalsModal);
+  document.getElementById('personalize-cta')?.addEventListener('click', openGoalsModal);
+  document.getElementById('goals-close-btn').addEventListener('click', closeGoalsModal);
+  goalsModal.addEventListener('click', (e) => { if (e.target === goalsModal) closeGoalsModal(); });
+  document.getElementById('goals-reset-btn').addEventListener('click', async () => {
+    if (!confirm('Reset all targets to defaults?')) return;
+    await Goals.reset();
+    await refresh();
+    closeGoalsModal();
+  });
+  // Quick presets
+  const PRESETS = {
+    cut:      { kcal: 1800, protein_g: 160, carbs_g: 180, fat_g: 50 },
+    maintain: { kcal: 2500, protein_g: 180, carbs_g: 300, fat_g: 65 },
+    bulk:     { kcal: 3200, protein_g: 220, carbs_g: 380, fat_g: 90 },
+  };
+  document.querySelectorAll('.goal-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      document.getElementById('g-kcal').value    = p.kcal;
+      document.getElementById('g-protein').value = p.protein_g;
+      document.getElementById('g-carbs').value   = p.carbs_g;
+      document.getElementById('g-fat').value     = p.fat_g;
+      // Highlight selected preset visually + store body_goal on the form for save
+      document.querySelectorAll('.goal-preset').forEach(b => {
+        b.classList.remove('!border-[#002975]', '!bg-[#F0F4FF]');
+      });
+      btn.classList.add('!border-[#002975]', '!bg-[#F0F4FF]');
+      goalsForm.dataset.bodyGoal = btn.dataset.preset;
+    });
+  });
+  goalsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const avoid = Array.from(document.querySelectorAll('#allergen-chips input:checked')).map(cb => cb.value);
+    await Goals.set({
+      kcal:          +document.getElementById('g-kcal').value,
+      protein_g:     +document.getElementById('g-protein').value,
+      carbs_g:       +document.getElementById('g-carbs').value,
+      fat_g:         +document.getElementById('g-fat').value,
+      water_glasses: +document.getElementById('g-water').value,
+      body_goal:     goalsForm.dataset.bodyGoal || Goals.get().body_goal || 'maintain',
+      dietary_pref:  document.getElementById('g-pref').value || null,
+      avoid_allergens: avoid,
+    });
+    await refresh();
+    closeGoalsModal();
+  });
+
+  // ---- Hydration (persisted, resets each day) -----------------------------
+  const WATER_KEY = 'ss.water';
+  const OZ_PER_GLASS = 8;
+  function todayStamp() { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  function readWater() {
+    const s = (() => { try { return JSON.parse(localStorage.getItem(WATER_KEY)); } catch { return null; } })();
+    if (!s || s.day !== todayStamp()) return { day: todayStamp(), glasses: 0 };
+    return s;
+  }
+  function writeWater(state) {
+    try { localStorage.setItem(WATER_KEY, JSON.stringify(state)); } catch {}
+  }
+  function renderWater() {
+    const s = readWater();
+    const goal = goals.water_glasses;
+    const pct = Math.min(100, (s.glasses / goal) * 100);
+    document.getElementById('water-count').textContent = s.glasses;
+    document.getElementById('water-label').textContent = s.glasses === 1 ? 'glass' : 'glasses';
+    document.getElementById('water-oz').textContent = s.glasses * OZ_PER_GLASS;
+    document.getElementById('water-bar').style.width = pct + '%';
+    document.getElementById('water-minus').disabled = s.glasses === 0;
+    // Update goal text too
+    const goalEl = document.querySelector('[data-water-goal]');
+    if (goalEl) goalEl.textContent = `Goal: ${goal * OZ_PER_GLASS} oz`;
+  }
+  document.getElementById('water-plus').addEventListener('click', () => {
+    const s = readWater();
+    s.glasses = Math.min(20, s.glasses + 1);  // soft cap so nobody fat-fingers a thousand
+    writeWater(s); renderWater();
+  });
+  document.getElementById('water-minus').addEventListener('click', () => {
+    const s = readWater();
+    s.glasses = Math.max(0, s.glasses - 1);
+    writeWater(s); renderWater();
+  });
+  renderWater();
+
+  await Goals.load();   // fill the Goals cache from Supabase before first render
+  await refresh();
+  window.addEventListener('focus', () => { refresh(); renderWater(); });
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

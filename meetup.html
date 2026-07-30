@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>Meetup — ScottySwipes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  * { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #F6F6F6; color: #1A1A1A; }
+  .glow { box-shadow: 0 8px 30px rgba(45, 138, 78, 0.18); }
+  .checkmark {
+    animation: pop 0.5s cubic-bezier(.36, 1.6, .64, 1);
+  }
+  @keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font: 700 11px/14px 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .status-pill.pending { background: rgba(241, 171, 0, .15); color: #B07800; }
+  .status-pill.met     { background: rgba(45, 138, 78, .15); color: #1E6B3A; }
+  .status-pill.cancelled { background: rgba(186, 26, 26, .10); color: #8B1414; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-20">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 h-16 bg-[#002975] flex items-center justify-between px-4 md:px-12">
+  <a href="marketplace.html" class="flex items-center gap-2 select-none">
+    <svg viewBox="0 0 28 34" width="26" height="32" class="flex-shrink-0"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+    <span class="text-white font-bold text-lg tracking-tight" style="font-family:'DM Sans',sans-serif">Scotty<span style="color:#F1AB00">Swipes</span></span>
+  </a>
+  <a href="marketplace.html" class="text-white/80 hover:text-white text-sm font-bold flex items-center gap-1">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back
+  </a>
+</header>
+
+<main class="pt-20 px-4 md:px-12 max-w-[600px] mx-auto">
+  <div id="missing-state" class="hidden bg-white rounded-2xl shadow-sm p-8 text-center mt-8">
+    <span class="material-symbols-outlined text-5xl text-[#6B6B6B] mb-3">search_off</span>
+    <h1 class="font-bold text-xl mb-2" style="font-family:'DM Sans',sans-serif">Claim not found</h1>
+    <p class="text-[#6B6B6B] text-sm mb-5">This meetup link may have expired or never existed.</p>
+    <a href="marketplace.html" class="inline-flex items-center gap-1.5 bg-[#F1AB00] hover:bg-[#CC9100] text-[#002975] font-bold px-5 py-2.5 rounded-xl text-sm transition-colors">
+      <span class="material-symbols-outlined text-[16px]">storefront</span> Back to marketplace
+    </a>
+  </div>
+
+  <div id="meetup-view" class="hidden space-y-4 mt-6">
+    <!-- Status header -->
+    <section class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="h-1.5 bg-gradient-to-r from-[#F1AB00] to-[#FFD24E]" id="status-bar"></div>
+      <div class="p-6 text-center">
+        <div class="mx-auto w-16 h-16 rounded-full bg-[#FFF3CC] flex items-center justify-center checkmark mb-4" id="status-icon-wrap">
+          <span id="status-icon" class="material-symbols-outlined text-[36px] text-[#F1AB00]" style="font-variation-settings:'FILL' 1">handshake</span>
+        </div>
+        <h1 id="status-title" class="font-bold text-2xl text-[#1A1A1A] mb-1" style="font-family:'DM Sans',sans-serif">Claim confirmed</h1>
+        <p id="status-sub" class="text-[#6B6B6B] text-sm">Meet up and complete the swap. Stay on campus.</p>
+        <div class="mt-3"><span id="status-pill" class="status-pill pending"><span class="material-symbols-outlined text-[12px]">schedule</span> Pending</span></div>
+      </div>
+    </section>
+
+    <!-- Offer card -->
+    <section class="bg-white rounded-2xl shadow-sm p-5">
+      <div class="flex items-center gap-3 mb-4">
+        <div id="seller-avatar" class="w-12 h-12 rounded-full bg-[#FFF3CC] flex items-center justify-center font-bold text-[#F1AB00] text-base flex-shrink-0" style="font-family:'DM Sans',sans-serif">··</div>
+        <div class="flex-1 min-w-0">
+          <h3 id="seller-name" class="font-bold text-[#1A1A1A] truncate">Seller</h3>
+          <p class="text-xs text-[#6B6B6B] flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">location_on</span>
+            <span id="meetup-location">Campus</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Value → price exchange box -->
+      <div class="bg-[#F6F6F6] rounded-xl p-4 mb-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest mb-1">Their value</p>
+            <p class="font-bold text-lg text-[#002975]" id="offer-value" style="font-family:'DM Sans',sans-serif">—</p>
+            <ul id="offer-order" class="hidden mt-2 text-sm text-[#1A1A1A] space-y-1"></ul>
+          </div>
+          <span class="material-symbols-outlined text-[#6B6B6B] mt-1">arrow_forward</span>
+          <div class="text-right">
+            <p class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest mb-1">Your price</p>
+            <p class="font-bold text-lg text-[#2D8A4E]" id="offer-price" style="font-family:'DM Sans',sans-serif">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pickup time / notes -->
+      <div id="meta-rows" class="space-y-2 mb-4"></div>
+
+      <!-- Contact reveal.
+           Phone numbers are masked by default and only revealed on tap so a
+           full cell isn't broadcast in screenshots / shoulder-surfs. Handles
+           (@username, email) display as-is since they're already what the user
+           chose to share. In-app messaging is the proper long-term fix. -->
+      <div class="bg-[#002975] rounded-xl p-4 text-white">
+        <div class="flex items-center gap-2 mb-1">
+          <p class="text-[10px] font-bold text-[#F1AB00] uppercase tracking-widest">Contact</p>
+          <span id="contact-kind-tag" class="hidden bg-white/15 text-white/85 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <p class="font-bold text-base flex-1 truncate" id="seller-contact" style="font-family:'DM Sans',sans-serif">@handle</p>
+          <button id="reveal-contact-btn" class="hidden bg-[#F1AB00] hover:bg-[#CC9100] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white transition-colors text-[#002975] font-bold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>Reveal
+          </button>
+          <button id="copy-contact-btn" class="bg-white/15 hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00] transition-colors text-white font-bold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>Copy
+          </button>
+        </div>
+        <p id="contact-helper" class="text-white/60 text-xs mt-2">Reach out within 60 minutes — offers auto-expire.</p>
+      </div>
+
+      <!-- Suggested chat openers -->
+      <div class="mt-4">
+        <p class="text-[10px] font-bold text-[#6B6B6B] uppercase tracking-widest mb-2">Suggested opener</p>
+        <div class="space-y-1.5" id="chat-suggestions"></div>
+      </div>
+    </section>
+
+    <!-- Payment methods -->
+    <section id="payment-section" class="bg-white rounded-2xl shadow-sm p-5 hidden">
+      <h3 class="font-bold text-sm text-[#1A1A1A] mb-3 uppercase tracking-widest" style="font-family:'DM Sans',sans-serif">Seller accepts</h3>
+      <div class="flex flex-wrap gap-2" id="payment-pills"></div>
+    </section>
+
+    <!-- Actions -->
+    <section class="bg-white rounded-2xl shadow-sm p-5">
+      <div class="grid grid-cols-2 gap-3">
+        <button id="cancel-claim-btn" class="px-4 py-3 rounded-xl border-2 border-[#E9E9E9] hover:border-[#ba1a1a] hover:text-[#ba1a1a] text-[#6B6B6B] font-bold text-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px] align-middle mr-1">cancel</span>Cancel
+        </button>
+        <button id="complete-claim-btn" class="px-4 py-3 rounded-xl bg-[#2D8A4E] hover:bg-[#226B3D] text-white font-bold text-sm transition-colors glow">
+          <span class="material-symbols-outlined text-[16px] align-middle mr-1">check_circle</span>Mark complete
+        </button>
+      </div>
+      <p class="text-[11px] text-[#6B6B6B] text-center mt-3">Tap "Mark complete" once you've met up and exchanged. Both parties can confirm.</p>
+    </section>
+
+    <!-- Safety -->
+    <section class="bg-[#FFF3CC] border border-[#F1AB00]/30 rounded-2xl p-4 flex gap-3">
+      <span class="material-symbols-outlined text-[#B07800] text-[20px] flex-shrink-0">info</span>
+      <div>
+        <p class="font-bold text-[#1A1A1A] text-sm mb-1">Meet on campus only</p>
+        <p class="text-[#6B6B6B] text-xs leading-relaxed">Public, well-lit spots like dining halls and the HUB. Don't send money before you meet.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Bottom nav (canonical) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-[#E9E9E9] h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')   ? 'menus'
+              : path.includes('tracker.html')  ? 'tracker'
+              : path.includes('profile.html')  ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-[#6B6B6B]', 'hover:text-[#1A1A1A]');
+    link.classList.add('text-[#F1AB00]');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+(async function () {
+  const { Claims, Session } = window.ScottySwipes;
+  if (!(await Session.requireOrRedirect())) return;
+
+  const claimId = new URLSearchParams(location.search).get('id');
+  const claim = claimId ? await Claims.get(claimId) : null;
+
+  const missing = document.getElementById('missing-state');
+  const view = document.getElementById('meetup-view');
+  if (!claim) {
+    missing.classList.remove('hidden');
+    return;
+  }
+  view.classList.remove('hidden');
+
+  const PAYMENT_LABEL = { venmo:'Venmo', zelle:'Zelle', cashapp:'Cash App', cash:'Cash' };
+  const PAYMENT_BG    = { venmo:'#3D95CE', zelle:'#6D1ED4', cashapp:'#00C244', cash:'#2D8A4E' };
+
+  function escapeHtml(s) {
+    return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function render() {
+    const c = await Claims.get(claimId);
+    if (!c) return;
+    // offer_snapshot is the raw DB row — normalize the two columns whose names
+    // differ from the front-end offer shape (user_name→user, order_items→order).
+    const raw = c.offer_snapshot || {};
+    const o = { ...raw, user: raw.user ?? raw.user_name, order: raw.order ?? raw.order_items };
+
+    document.getElementById('seller-avatar').textContent = o.initials || '··';
+    document.getElementById('seller-name').textContent = o.user || 'Seller';
+    document.getElementById('meetup-location').textContent = c.meetup_location || o.location || 'Campus';
+    document.getElementById('offer-value').textContent = o.value || '—';
+    document.getElementById('offer-price').textContent = o.price || '—';
+
+    // Detailed order list — only shown if the offer was built with the picker
+    const orderEl = document.getElementById('offer-order');
+    if (Array.isArray(o.order) && o.order.length > 0) {
+      orderEl.classList.remove('hidden');
+      orderEl.innerHTML = o.order.map(it => `
+        <li class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#F1AB00] flex-shrink-0"></span>
+          ${escapeHtml(it.name)}
+        </li>`).join('');
+    } else {
+      orderEl.classList.add('hidden');
+    }
+    // ---- Contact rendering with phone-masking ----
+    // Phone heuristic: at least 7 digits after stripping non-digit characters.
+    const rawContact = o.contact || '';
+    const digits = rawContact.replace(/\D+/g, '');
+    const isPhone = digits.length >= 7;
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawContact);
+    const contactEl  = document.getElementById('seller-contact');
+    const tagEl      = document.getElementById('contact-kind-tag');
+    const revealBtn  = document.getElementById('reveal-contact-btn');
+    const helperEl   = document.getElementById('contact-helper');
+    function maskedPhone(d) {
+      if (d.length < 4) return rawContact;
+      return '••• ••• ' + d.slice(-4);
+    }
+    if (!rawContact) {
+      contactEl.textContent = '(no contact provided)';
+    } else if (isPhone) {
+      tagEl.textContent = 'Phone';
+      tagEl.classList.remove('hidden');
+      contactEl.textContent = maskedPhone(digits);
+      contactEl.dataset.full = rawContact;
+      revealBtn.classList.remove('hidden');
+      helperEl.textContent = 'Phone hidden until you tap Reveal — keeps it out of screenshots.';
+      revealBtn.addEventListener('click', () => {
+        contactEl.textContent = rawContact;
+        revealBtn.classList.add('hidden');
+        helperEl.textContent = 'Reach out within 60 minutes — offers auto-expire.';
+      }, { once: true });
+    } else {
+      if (isEmail) { tagEl.textContent = 'Email'; tagEl.classList.remove('hidden'); }
+      else if (rawContact.startsWith('@')) { tagEl.textContent = 'Handle'; tagEl.classList.remove('hidden'); }
+      contactEl.textContent = rawContact;
+    }
+
+    // Status visuals
+    const pill = document.getElementById('status-pill');
+    const title = document.getElementById('status-title');
+    const sub = document.getElementById('status-sub');
+    const iconWrap = document.getElementById('status-icon-wrap');
+    const icon = document.getElementById('status-icon');
+    const bar = document.getElementById('status-bar');
+    pill.className = 'status-pill ' + c.status;
+    if (c.status === 'pending') {
+      title.textContent = 'Claim confirmed';
+      sub.textContent = 'Reach out, meet up, and exchange.';
+      iconWrap.style.background = '#FFF3CC'; icon.style.color = '#F1AB00';
+      icon.textContent = 'handshake';
+      pill.innerHTML = '<span class="material-symbols-outlined text-[12px]">schedule</span> Pending';
+      bar.style.background = 'linear-gradient(to right, #F1AB00, #FFD24E)';
+    } else if (c.status === 'met') {
+      title.textContent = 'Swap complete';
+      sub.textContent = 'Nice work, Highlander. Trust score updated.';
+      iconWrap.style.background = '#E6F4EC'; icon.style.color = '#2D8A4E';
+      icon.textContent = 'verified';
+      pill.innerHTML = '<span class="material-symbols-outlined text-[12px]">verified</span> Complete';
+      bar.style.background = 'linear-gradient(to right, #2D8A4E, #56C97F)';
+    } else if (c.status === 'cancelled') {
+      title.textContent = 'Claim cancelled';
+      sub.textContent = 'No swap happened. You can post or claim a different offer.';
+      iconWrap.style.background = '#FBE9E9'; icon.style.color = '#ba1a1a';
+      icon.textContent = 'cancel';
+      pill.innerHTML = '<span class="material-symbols-outlined text-[12px]">cancel</span> Cancelled';
+      bar.style.background = '#E9E9E9';
+    }
+
+    // Meta rows: pickup time + notes
+    const meta = document.getElementById('meta-rows');
+    const rows = [];
+    if (o.pickup) {
+      rows.push(`<div class="flex items-center gap-2 text-sm">
+        <span class="material-symbols-outlined text-[18px] text-[#F1AB00]">schedule</span>
+        <span class="text-[#6B6B6B]">Pickup:</span>
+        <span class="font-bold text-[#1A1A1A]">${escapeHtml(o.pickup)}</span>
+      </div>`);
+    }
+    if (o.notes) {
+      rows.push(`<div class="flex items-start gap-2 text-sm">
+        <span class="material-symbols-outlined text-[18px] text-[#F1AB00] flex-shrink-0">sticky_note_2</span>
+        <p class="text-[#1A1A1A] leading-snug">${escapeHtml(o.notes)}</p>
+      </div>`);
+    }
+    meta.innerHTML = rows.join('') || '';
+
+    // Payment methods
+    const paymentSection = document.getElementById('payment-section');
+    const paymentPills = document.getElementById('payment-pills');
+    const pays = o.payments || ['cash'];
+    if (pays.length) {
+      paymentSection.classList.remove('hidden');
+      paymentPills.innerHTML = pays.map(p => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white font-bold text-xs" style="background:${PAYMENT_BG[p] || '#1A1A1A'}">
+          ${escapeHtml(PAYMENT_LABEL[p] || p)}
+        </span>`).join('');
+    }
+
+    // Chat suggestions
+    const firstName = (o.user || 'there').split(' ')[0].replace(/\.$/, '');
+    const suggestions = [
+      `Hey ${firstName}, just claimed your offer — at ${c.meetup_location} in 5?`,
+      `Hi! I'm 2 min out. Heading to ${c.meetup_location} now.`,
+      `Just claimed — what do you look like / where exactly are you?`,
+    ];
+    document.getElementById('chat-suggestions').innerHTML = suggestions.map(s => `
+      <button class="copy-chat w-full text-left px-3 py-2.5 rounded-xl border border-[#E9E9E9] hover:border-[#002975] hover:bg-[#F6F6F6] transition-colors text-sm text-[#1A1A1A]" data-text="${escapeHtml(s)}">
+        <span class="material-symbols-outlined text-[14px] text-[#6B6B6B] align-middle mr-1">content_copy</span>${escapeHtml(s)}
+      </button>`).join('');
+    document.querySelectorAll('.copy-chat').forEach(b => {
+      b.addEventListener('click', () => {
+        navigator.clipboard?.writeText(b.dataset.text).then(() => {
+          b.classList.add('!border-[#2D8A4E]','!bg-[#E6F4EC]');
+          setTimeout(() => b.classList.remove('!border-[#2D8A4E]','!bg-[#E6F4EC]'), 1000);
+        });
+      });
+    });
+
+    // Disable actions once finalized
+    document.getElementById('complete-claim-btn').disabled = c.status !== 'pending';
+    document.getElementById('cancel-claim-btn').disabled = c.status !== 'pending';
+  }
+
+  document.getElementById('copy-contact-btn').addEventListener('click', async () => {
+    const c = await Claims.get(claimId);
+    const handle = c?.offer_snapshot?.contact || '';
+    if (!handle) return;
+    navigator.clipboard?.writeText(handle).then(() => {
+      const btn = document.getElementById('copy-contact-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span>Copied';
+      setTimeout(() => { btn.innerHTML = orig; }, 1200);
+    });
+  });
+
+  document.getElementById('complete-claim-btn').addEventListener('click', async () => {
+    await Claims.markComplete(claimId);
+    render();
+  });
+  document.getElementById('cancel-claim-btn').addEventListener('click', async () => {
+    if (!confirm('Cancel this claim? The offer goes back into the marketplace.')) return;
+    await Claims.cancel(claimId);
+    render();
+  });
+
+  render();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

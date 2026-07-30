@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Privacy Policy — ScottySwipes</title>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+  body { font-family:'Inter',sans-serif; background:#F6F6F6; color:#1A1A1A; }
+  .font-display { font-family:'DM Sans',system-ui,sans-serif; }
+  .doc h2 { font-family:'DM Sans',sans-serif; font-weight:700; font-size:18px; color:#002975; margin:28px 0 8px; }
+  .doc p, .doc li { font-size:14px; line-height:1.7; color:#3a3a3a; }
+  .doc ul { list-style:disc; padding-left:20px; display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  .doc strong { color:#1A1A1A; }
+  .doc table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  .doc th, .doc td { text-align:left; padding:8px 10px; border:1px solid #E9E9E9; vertical-align:top; }
+  .doc th { background:#F6F6F6; font-weight:700; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="bg-[#002975]">
+  <div class="max-w-[760px] mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2 select-none">
+      <svg viewBox="0 0 28 34" width="24" height="29" aria-hidden="true"><path d="M14 1L27 5.5V20Q27 29 14 33Q1 29 1 20V5.5Z" fill="#F1AB00"/><text x="14" y="22" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-weight="900" font-size="8" fill="#002975">UCR</text></svg>
+      <span class="text-white font-bold text-lg tracking-tight font-display">Scotty<span style="color:#F1AB00">Swipes</span></span>
+    </a>
+    <a href="marketplace.html" class="text-white/80 hover:text-white text-sm font-bold">Open app →</a>
+  </div>
+</header>
+
+<main class="max-w-[760px] mx-auto px-6 py-10 md:py-14">
+  <h1 class="font-display font-bold text-3xl text-[#002975] mb-1">Privacy Policy</h1>
+  <p class="text-[#6B6B6B] text-xs mb-6">Last updated: July 8, 2026 · Plain-English draft — not yet reviewed by a lawyer.</p>
+
+  <div class="doc bg-white border border-[#E9E9E9] rounded-2xl p-6 md:p-8">
+    <h2>The short version</h2>
+    <p>We collect the minimum needed to run the app, we don't run ad trackers, and we never sell your data.
+    Your data is stored in Supabase (Postgres) with row-level security, so each account can only read its own
+    private records.</p>
+
+    <h2>What we collect</h2>
+    <table>
+      <tr><th>Data</th><th>Why</th><th>Who can see it</th></tr>
+      <tr><td>@ucr.edu email</td><td>Sign-in (one-time code) and eligibility</td><td>Only you and the maintainer</td></tr>
+      <tr><td>Display name / initials</td><td>Shown on offers you post</td><td>Signed-in users, on your posts</td></tr>
+      <tr><td>Offers &amp; requests you post</td><td>The bulletin board itself</td><td>Signed-in users while active</td></tr>
+      <tr><td>Contact handle on a post (Venmo, phone, etc.)</td><td>So a claimer can reach you</td><td>Only the user who claims your post</td></tr>
+      <tr><td>Meal logs, plans, favorites, goals</td><td>Your tracker features</td><td>Only you</td></tr>
+      <tr><td>Hydration count &amp; local prefs</td><td>Stored only on your device (localStorage)</td><td>Only you</td></tr>
+    </table>
+
+    <h2>What we don't do</h2>
+    <ul>
+      <li>No third-party ad trackers or analytics pixels.</li>
+      <li>No selling or sharing data with data brokers — ever.</li>
+      <li>No reading your email; the one-time code flow is handled by Supabase Auth.</li>
+      <li>No payment processing — money never flows through us, so we never see payment data.</li>
+    </ul>
+
+    <h2>Third-party services</h2>
+    <p>The app is built on <strong>Supabase</strong> (database, authentication, and email delivery for one-time codes).
+    Pages also load fonts and libraries from Google Fonts and public CDNs, which see your IP address like any web
+    request. Menu data is fetched from our own database, not from your browser to UCR.</p>
+
+    <h2>Retention and deletion</h2>
+    <ul>
+      <li>Offers expire from the public board after 60 minutes; expired rows are retained for moderation and stats.</li>
+      <li>Account data is kept while your account is active.</li>
+      <li><strong>To delete your account and all associated data</strong>, contact the maintainer (see FAQ) from your
+      @ucr.edu address. Deletion is completed within 30 days.</li>
+      <li>"Clear local data" in your profile wipes device-cached preferences instantly.</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>All traffic is HTTPS. Database access is protected by Supabase row-level security policies so users can only
+    read and write their own private rows. No system is perfectly secure — don't post anything on the board you
+    wouldn't want another student to see.</p>
+
+    <h2>Age</h2>
+    <p>The Service is intended for UCR students 18 and older. If you believe a minor's data has been collected,
+    contact the maintainer and it will be deleted.</p>
+
+    <h2>Changes</h2>
+    <p>Material changes to this policy will be noted here with an updated date.</p>
+  </div>
+</main>
+
+<footer class="max-w-[760px] mx-auto px-6 pb-10 text-center text-xs text-[#6B6B6B]">
+  <a href="index.html" class="underline hover:text-[#1A1A1A]">Home</a> ·
+  <a href="faq.html" class="underline hover:text-[#1A1A1A]">FAQ</a> ·
+  <a href="terms.html" class="underline hover:text-[#1A1A1A]">Terms</a>
+  <p class="mt-2">© 2026 ScottySwipes · Not affiliated with UC Riverside</p>
+</footer>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>

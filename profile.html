@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#002975"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Swipes"/>
+
+<title>Profile | ScottySwipes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary": "#002975", "primary-container": "#003da5", "on-primary": "#ffffff",
+      "secondary-container": "#feb71a", "on-secondary-container": "#6b4b00",
+      "scotty-gold-dark": "#F1AB00", "surface": "#f8f9fa", "background": "#f8f9fa",
+      "surface-container": "#edeeef", "surface-container-low": "#f3f4f5",
+      "surface-container-high": "#e7e8e9", "outline": "#747684", "outline-variant": "#c4c6d5",
+      "on-surface": "#191c1d", "on-surface-variant": "#434653", "ink": "#1A1A1A",
+      "dietary-green": "#2D8A4E", "alert-orange": "#E35205", "error": "#ba1a1a",
+      "primary-fixed": "#dbe1ff", "white": "#FFFFFF"
+    },
+    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+    spacing: { "container-margin-mobile": "16px", "gutter": "16px", "container-margin-desktop": "48px", "stack-md": "12px", "base": "8px", "stack-lg": "24px", "stack-sm": "4px" },
+    fontFamily: { "body-md": ["Inter"], "headline-md": ["DM Sans"], "headline-lg-mobile": ["DM Sans"], "label-bold": ["Inter"], "label-sm": ["Inter"] },
+    fontSize: {
+      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+      "label-bold": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+    }
+  } }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .highlander-border-gold { border-top: 4px solid #FFB81C; }
+  body { background: #f8f9fa; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="font-body-md text-on-surface min-h-screen pb-24">
+
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-container-margin-mobile md:px-container-margin-desktop h-16 bg-primary text-on-primary shadow-[0_2px_8px_rgba(0,42,114,0.08)]">
+  <a href="marketplace.html" class="font-headline-md text-headline-md font-bold text-scotty-gold-dark">ScottySwipes</a>
+  <div class="flex items-center gap-4">
+    <a href="profile.html" aria-label="Profile" class="material-symbols-outlined hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-scotty-gold-dark p-2 rounded-full">account_circle</a>
+  </div>
+</header>
+
+<main class="pt-24 px-container-margin-mobile md:px-container-margin-desktop max-w-[800px] mx-auto">
+
+  <!-- Identity card -->
+  <section class="bg-white rounded-xl shadow-[0_4px_12px_rgba(0,42,114,0.08)] p-stack-lg highlander-border-gold mb-gutter">
+    <div class="flex items-center gap-4">
+      <div id="avatar" class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-2xl">··</div>
+      <div class="flex-1 min-w-0">
+        <h1 id="display-name" class="font-headline-md text-headline-md text-ink truncate">Not signed in</h1>
+        <p id="email" class="text-on-surface-variant text-label-sm truncate">—</p>
+      </div>
+      <!-- Status pill: shown only once we have a real signal to back it up
+           (real UCR auth, completed swaps, etc). Until then, no fake badge. -->
+      <span id="status-badge" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full bg-dietary-green/15 text-dietary-green font-label-bold text-label-sm">
+        <span class="w-2 h-2 rounded-full bg-dietary-green"></span> <span id="status-badge-text">Signed in</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- Stats grid -->
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-gutter mb-gutter">
+    <div class="bg-white rounded-xl p-stack-md shadow-sm border border-outline-variant text-center">
+      <div id="stat-offers" class="font-headline-md text-headline-md text-primary">0</div>
+      <p class="text-label-sm text-on-surface-variant uppercase tracking-wider">Active offers</p>
+    </div>
+    <div class="bg-white rounded-xl p-stack-md shadow-sm border border-outline-variant text-center">
+      <div id="stat-meals" class="font-headline-md text-headline-md text-primary">0</div>
+      <p class="text-label-sm text-on-surface-variant uppercase tracking-wider">Meals logged</p>
+    </div>
+    <div class="bg-white rounded-xl p-stack-md shadow-sm border border-outline-variant text-center">
+      <div id="stat-favorites" class="font-headline-md text-headline-md text-primary">0</div>
+      <p class="text-label-sm text-on-surface-variant uppercase tracking-wider">Favorites</p>
+    </div>
+    <div class="bg-white rounded-xl p-stack-md shadow-sm border border-outline-variant text-center">
+      <div id="stat-planned" class="font-headline-md text-headline-md text-primary">0</div>
+      <p class="text-label-sm text-on-surface-variant uppercase tracking-wider">Planned</p>
+    </div>
+  </section>
+
+  <!-- Settings list -->
+  <section class="bg-white rounded-xl shadow-sm border border-outline-variant overflow-hidden mb-gutter" id="recent-claim-section" hidden>
+    <a id="recent-claim-link" href="#" class="flex items-center gap-3 p-stack-md hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined text-primary">handshake</span>
+      <div class="flex-1">
+        <p class="font-label-bold text-ink">Your active meetup</p>
+        <p id="recent-claim-sub" class="text-label-sm text-on-surface-variant">—</p>
+      </div>
+      <span class="material-symbols-outlined text-outline">chevron_right</span>
+    </a>
+  </section>
+
+  <section class="bg-white rounded-xl shadow-sm border border-outline-variant overflow-hidden mb-gutter">
+    <a href="post-offer.html" class="flex items-center gap-3 p-stack-md border-b border-surface-container hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined text-primary">add_circle</span>
+      <div class="flex-1">
+        <p class="font-label-bold text-ink">Post a new offer</p>
+        <p class="text-label-sm text-on-surface-variant">List swipes, dining dollars, or guest passes</p>
+      </div>
+      <span class="material-symbols-outlined text-outline">chevron_right</span>
+    </a>
+    <a href="tracker.html" class="flex items-center gap-3 p-stack-md border-b border-surface-container hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined text-primary">analytics</span>
+      <div class="flex-1">
+        <p class="font-label-bold text-ink">View tracker</p>
+        <p class="text-label-sm text-on-surface-variant">Today's meal log and macros</p>
+      </div>
+      <span class="material-symbols-outlined text-outline">chevron_right</span>
+    </a>
+    <a href="menus.html" class="flex items-center gap-3 p-stack-md hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined text-primary">restaurant_menu</span>
+      <div class="flex-1">
+        <p class="font-label-bold text-ink">Browse menus</p>
+        <p class="text-label-sm text-on-surface-variant">Live from foodpro.ucr.edu</p>
+      </div>
+      <span class="material-symbols-outlined text-outline">chevron_right</span>
+    </a>
+  </section>
+
+  <!-- Data + sign out -->
+  <section class="space-y-3">
+    <button id="clear-data-btn" class="w-full bg-white border border-outline-variant text-on-surface font-label-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined">delete_sweep</span>
+      Clear local data
+    </button>
+    <button id="sign-out-btn" class="w-full bg-error/10 border border-error/30 text-error font-label-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-error/15 transition-colors">
+      <span class="material-symbols-outlined">logout</span>
+      Sign out
+    </button>
+    <p class="text-center text-label-sm text-on-surface-variant pt-4">
+      Built for Highlanders, by Highlanders · v0.1
+    </p>
+  </section>
+</main>
+
+<!-- Bottom nav (canonical) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-white border-t border-[#E9E9E9] h-16 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]" aria-label="Primary">
+  <a href="marketplace.html" data-nav="marketplace" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+    <span class="text-[10px] font-bold">Marketplace</span>
+  </a>
+  <a href="menus.html" data-nav="menus" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+    <span class="text-[10px] font-bold">Menus</span>
+  </a>
+  <a href="tracker.html" data-nav="tracker" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+    <span class="text-[10px] font-bold">Tracker</span>
+  </a>
+  <a href="profile.html" data-nav="profile" class="ss-nav flex flex-col items-center gap-0.5 text-[#6B6B6B] hover:text-[#1A1A1A] focus-visible:text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F1AB00]/40 rounded-md px-2 py-1 transition-colors">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+    <span class="text-[10px] font-bold">Profile</span>
+  </a>
+</nav>
+<script>
+  (function () {
+    const path = location.pathname.toLowerCase();
+    const key  = path.includes('menus.html')   ? 'menus'
+              : path.includes('tracker.html')  ? 'tracker'
+              : path.includes('profile.html')  ? 'profile'
+              : 'marketplace';
+    const link = document.querySelector('nav a[data-nav="' + key + '"]');
+    if (!link) return;
+    link.classList.remove('text-[#6B6B6B]', 'hover:text-[#1A1A1A]');
+    link.classList.add('text-[#F1AB00]');
+    link.setAttribute('aria-current', 'page');
+    const icon = link.querySelector('.material-symbols-outlined');
+    if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.supabase.js"></script>
+<script>
+(async function () {
+  const { sb, Session, Offers, MealLog, MealPlan, Favorites, Claims, Store } = window.ScottySwipes;
+  if (!(await Session.requireOrRedirect())) return;  // all stats below are per-user (RLS)
+
+  const user = await Session.user();
+
+  // Name precedence: profiles row (set at signup) > locally saved name >
+  // derived from email. The local 'ss.profile' fallback is shared with
+  // post-offer.html.
+  let profileRow = null;
+  {
+    const { data, error } = await sb.from('profiles')
+      .select('display_name, initials').eq('id', user.id).maybeSingle();
+    if (error) console.warn('[ScottySwipes] profiles read:', error.message);
+    profileRow = data || null;
+  }
+
+  // Prefer a real saved name when we have one; only derive from email as a
+  // last resort. Strip trailing digits ("apopu001" -> "apopu") so the displayed
+  // name doesn't read like a netID, and guard against all-numeric locals so
+  // the avatar bubble never shows pure numbers.
+  function savedName() {
+    if (profileRow?.display_name) return profileRow.display_name;
+    try { return JSON.parse(localStorage.getItem('ss.profile') || 'null')?.name || null; }
+    catch { return null; }
+  }
+  function localPart(email) {
+    return (email || '').split('@')[0].replace(/\d+$/, '').replace(/[._\-]+/g, ' ').trim();
+  }
+  function initialsFromEmail(email) {
+    if (profileRow?.initials) return profileRow.initials.toUpperCase();
+    const name = savedName();
+    if (name) {
+      const parts = name.trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '··';
+    }
+    if (!email) return '··';
+    const parts = localPart(email).split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '··';
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || '··';
+  }
+  function displayNameFromEmail(email) {
+    const name = savedName();
+    if (name) return name;
+    if (!email) return 'Guest';
+    const first = localPart(email).split(/\s+/)[0];
+    return first ? first[0].toUpperCase() + first.slice(1) : 'Highlander';
+  }
+
+  async function render() {
+    const email = user?.email ?? null;
+    document.getElementById('avatar').textContent = initialsFromEmail(email);
+    document.getElementById('display-name').textContent = displayNameFromEmail(email);
+    document.getElementById('email').textContent = email || 'Not signed in';
+    document.getElementById('status-badge').classList.toggle('hidden', !email);
+
+    // Independent reads — fetch in parallel. Each module degrades to an empty
+    // result on error, so a single failed read doesn't blank the whole page.
+    const [offers, totals, planned, favCount, claims] = await Promise.all([
+      Offers.active(), MealLog.todayTotals(), MealPlan.todayTotals(),
+      Favorites.count(), Claims.list(),
+    ]);
+
+    const userOffers = offers.filter(o => o.user_id === user.id);
+    document.getElementById('stat-offers').textContent = userOffers.length;
+    document.getElementById('stat-meals').textContent = totals.count;
+    document.getElementById('stat-favorites').textContent = favCount;
+
+    // Surface the most recent pending claim so the user can re-open the meetup page
+    const pending = claims.find(c => c.status === 'pending');
+    const sec = document.getElementById('recent-claim-section');
+    if (pending) {
+      sec.hidden = false;
+      const o = pending.offer_snapshot || {};
+      document.getElementById('recent-claim-sub').textContent =
+        `${o.value || 'Offer'} → ${o.price || ''} · ${pending.meetup_location || 'campus'}`;
+      document.getElementById('recent-claim-link').href = `meetup.html?id=${encodeURIComponent(pending.id)}`;
+    } else {
+      sec.hidden = true;
+    }
+    document.getElementById('stat-planned').textContent = planned.count;
+  }
+
+  document.getElementById('sign-out-btn').addEventListener('click', async () => {
+    if (!confirm('Sign out and return to the login screen?')) return;
+    await Session.signOut();
+    window.location.href = 'login.html';
+  });
+
+  // Server data (offers, logs, favorites) lives in Supabase now — this only
+  // clears device-cached prefs like the locally saved display name.
+  document.getElementById('clear-data-btn').addEventListener('click', async () => {
+    if (!confirm('Clear data cached on this device (saved name + local prefs)? Your account data in the cloud is not affected.')) return;
+    Store.clear();
+    localStorage.removeItem('ss.profile');
+    await render();
+    alert('Local data cleared.');
+  });
+
+  await render();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

@@ -575,6 +575,105 @@
     },
   };
 
+  // ----- corrections ("report wrong" crowd-sourced data quality) ------------
+  // Backed by supabase/item_corrections.sql. RLS lets a student read/write only
+  // their OWN flags; the cross-user consensus comes back through two SECURITY
+  // DEFINER RPCs so nobody can enumerate who flagged what.
+  const CORRECTION_FIELDS = Object.freeze([
+    'kcal', 'protein_g', 'carbs_g', 'fat_g', 'sodium_mg', 'fiber_g', 'sugars_g',
+    'saturated_fat_g', 'name', 'dietary', 'allergens', 'serving', 'other',
+  ]);
+  const CORRECTION_FIELD_LABEL = Object.freeze({
+    kcal: 'Calories', protein_g: 'Protein', carbs_g: 'Carbs', fat_g: 'Fat',
+    sodium_mg: 'Sodium', fiber_g: 'Fiber', sugars_g: 'Sugars',
+    saturated_fat_g: 'Saturated fat', name: 'Item name', dietary: 'Dietary tags',
+    allergens: 'Allergens', serving: 'Serving size', other: 'Something else',
+  });
+
+  const Corrections = {
+    FIELDS: CORRECTION_FIELDS,
+    LABELS: CORRECTION_FIELD_LABEL,
+
+    // This user's own flags for one item (used to pre-fill / show "you flagged").
+    async mine(item) {
+      const { data, error } = await sb.from('item_corrections')
+        .select('*')
+        .eq('location_id', item.location_id || '')
+        .eq('item_name', item.name || '');
+      if (readOr([], error, 'Corrections.mine') !== null) return [];
+      return data || [];
+    },
+
+    // Every flag this user has filed, as a Set of `${location_id}::${lower(name)}`
+    // keys — one query (RLS scopes it to them) to light up "you flagged" chips.
+    async mineAll() {
+      const { data, error } = await sb.from('item_corrections').select('location_id,item_name');
+      if (readOr([], error, 'Corrections.mineAll') !== null) return new Set();
+      return new Set((data || []).map(r =>
+        `${(r.location_id || '').toLowerCase()}::${(r.item_name || '').toLowerCase().trim()}`));
+    },
+
+    // Upsert on (user, location, item, field) so refining a flag never spams
+    // duplicates — matches the unique key in the migration.
+    async report({ item, field, original_value = null, suggested_value = null, note = '' }) {
+      const uid = await currentUid();
+      if (!uid) throw new Error('Corrections.report: not authenticated');
+      if (!CORRECTION_FIELDS.includes(field)) throw new Error(`Corrections.report: unknown field "${field}"`);
+      if (!item?.location_id || !item?.name) throw new Error('Corrections.report: item needs location_id and name');
+      const row = {
+        user_id: uid,
+        location_id: item.location_id,
+        item_name: item.name,
+        field,
+        original_value: original_value == null ? null : String(original_value),
+        suggested_value: suggested_value == null || suggested_value === '' ? null : String(suggested_value),
+        note: (note || '').slice(0, 500),
+        updated_at: new Date().toISOString(),
+      };
+      const { data, error } = await sb.from('item_corrections')
+        .upsert(row, { onConflict: 'user_id,location_id,item_name,field' })
+        .select().single();
+      if (error) throw new Error(`Corrections.report failed: ${error.message}`);
+      return data;
+    },
+
+    // Withdraw this user's flag on one field.
+    async withdraw(item, field) {
+      const uid = await currentUid();
+      if (!uid) return false;
+      const { error } = await sb.from('item_corrections').delete()
+        .eq('user_id', uid).eq('location_id', item.location_id || '')
+        .eq('item_name', item.name || '').eq('field', field);
+      if (error) throw new Error(`Corrections.withdraw failed: ${error.message}`);
+      return true;
+    },
+
+    // Per-field consensus for ONE item: [{ field, flag_count, suggested_value, original_value }]
+    async stats(item) {
+      const { data, error } = await sb.rpc('item_correction_stats', {
+        p_location_id: item.location_id || '',
+        p_item_name: item.name || '',
+      });
+      if (readOr([], error, 'Corrections.stats') !== null) return [];
+      return data || [];
+    },
+
+    // One round-trip for a whole page: Map of `${location_id}::${lower(name)}`
+    // -> { flag_count, top_field }. Keyed the same way favorites/logs are.
+    async summary(locationIds) {
+      const ids = (locationIds || []).filter(Boolean);
+      if (!ids.length) return new Map();
+      const { data, error } = await sb.rpc('item_correction_summary', { p_location_ids: ids });
+      if (readOr([], error, 'Corrections.summary') !== null) return new Map();
+      const map = new Map();
+      for (const r of data || []) {
+        map.set(`${(r.location_id || '').toLowerCase()}::${(r.item_name || '').toLowerCase().trim()}`,
+                { flag_count: Number(r.flag_count) || 0, top_field: r.top_field });
+      }
+      return map;
+    },
+  };
+
   // ----- hours / open-closed logic (unchanged from app.js) ------------------
   const WEEKDAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const Hours = {
@@ -630,6 +729,6 @@
   // ----- expose -------------------------------------------------------------
   global.ScottySwipes = {
     sb, Session, Offers, Claims, MealLog, MealPlan, Favorites, Goals, Menus,
-    HealthScore, Allergens, Hours, Store, KEYS,
+    HealthScore, Allergens, Corrections, Hours, Store, KEYS,
   };
 })(window);

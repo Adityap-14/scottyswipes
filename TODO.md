@@ -53,8 +53,9 @@ risk vs effort.
 > trajectory.
 
 ### Build the evidence
-- [ ] **"Report wrong" button** on each menu item — flag persisted to `localStorage` (later a real backend). Captures item id + what's wrong + user-suggested correction.
-- [ ] **Crowdsourced correction overlay** — when ≥ N flags from distinct users on the same item, display the user-consensus value alongside FoodPro's value. UI shows both: `"320 kcal (FoodPro) · 215 kcal (47 students agree)"`.
+- [x] **"Report wrong" button** on each menu item — captures location + item + which *field* is wrong + the student's suggested value + a note. Persisted to Supabase (`item_corrections`), not localStorage: reachable from the macros dropdown on every row (including items with no nutrition data) and from the red "Bad data" badge, which opens the form pre-filled to Calories. Re-reporting the same field upserts instead of duplicating, and a student can withdraw their own flag. *(done 2026-08-09)*
+- [x] **Crowdsourced correction overlay** — a row chip shows `N flagged` (blue "You flagged" when it's yours), the macros dropdown says "*N students say this is wrong*", and the report form lists per-field consensus: `Calories — most say it should be 320 · 3 reports`. Raw flags stay private to their author (RLS); the cross-user counts come from two `SECURITY DEFINER` RPCs. *(done 2026-08-09)*
+  - Still open: **displaying the consensus value inline next to FoodPro's** (`320 kcal (FoodPro) · 215 kcal (47 students agree)`) once real flag volume exists and a promotion threshold is picked.
 - [ ] **Public stats page** (`/stats.html`) — total items flagged this week, top error categories, % of menu now corrected. Proof we're contributing not extracting.
 - [ ] **Weekly digest generator** — outputs a Markdown/PDF of flagged items + suggested corrections. Even sent manually at first, it's a real deliverable to UCR Dining.
 
@@ -93,7 +94,7 @@ risk vs effort.
 ### Nutrition deep-dive (Swipe UConn is the proof this works)
 - [ ] **Personalized health score** 0-99 per item. Take kcal/protein/sodium and weight by user's goal (cut/maintain/bulk + medical conditions).
 - [ ] **Allergen avoidance profile** — pick allergens once, every problematic item gets a red badge across the whole app.
-- [ ] **Meal builder** — drag multiple items into a virtual plate, see combined macros before eating. Save as a "preset."
+- [x] **Meal builder** — stack items from any hall into a plate, see combined macros + goal-aware health score + allergen warnings, log the whole meal at once, and save reusable presets. *(menus.html "Build a plate", done 2026-08-09)*
 - [ ] **Compare two items side-by-side**.
 - [ ] **Weekly email/PDF report** — calories, protein, top items, hydration.
 - [ ] **Goal coaching messages** — "You're under protein this week; here are 3 high-protein items today."

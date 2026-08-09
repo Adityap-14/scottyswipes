@@ -7,7 +7,9 @@
 //   • Supabase API calls: never intercepted (auth + RLS must always be live).
 //
 // Bump CACHE_VERSION whenever cached assets change shape.
-const CACHE_VERSION = 'ss-v1';
+// v2: app.supabase.js gained the Corrections module ("report wrong") — bump so
+// returning users don't run a cached copy without it against the new menus.html.
+const CACHE_VERSION = 'ss-v2';
 const PRECACHE = [
   'index.html',
   'login.html',
